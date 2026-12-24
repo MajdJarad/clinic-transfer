@@ -112,7 +112,7 @@ export function Tracking() {
   return (
     <div
       className={`w-full overflow-hidden bg-slate-900 ${
-        isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen' : 'relative h-[calc(100dvh-7rem-var(--chrome-extra,0px))] rounded-3xl sm:h-[calc(100vh-3rem-var(--chrome-extra,0px))]'
+        isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen' : 'relative h-[calc(100dvh-var(--nav-h)-var(--page-pad)-var(--chrome-extra,0px))] rounded-3xl'
       }`}
       data-testid="tracking-screen"
     >

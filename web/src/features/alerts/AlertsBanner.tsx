@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Icon } from '../../components/Icon';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useChromeHeight } from '../../lib/chromeExtra';
 import { ageLabel } from '../tracking/freshness';
 import { useAlerts } from './AlertsProvider';
@@ -24,12 +24,11 @@ const ghost =
 export function AlertsBanner() {
   const { alerts, ack, resolve } = useAlerts();
   const box = useRef<HTMLDivElement>(null);
-  const { pathname } = useLocation();
   useChromeHeight('alerts', box, alerts.length > 0);
   if (!alerts.length) return null;
   const shown = alerts.slice(0, 2);
   return (
-    <div ref={box} className={`sticky z-20 space-y-2 px-4 pt-3 md:px-6 ${pathname === '/' ? 'top-14' : 'top-0'}`} data-testid="alerts-banner" role="alert">
+    <div ref={box} className="sticky top-[var(--nav-h)] z-20 space-y-2 px-4 pt-3 md:px-6" data-testid="alerts-banner" role="alert">
       {shown.map((a) => {
         const open = a.status === 'OPEN';
         return (
