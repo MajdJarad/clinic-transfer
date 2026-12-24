@@ -223,6 +223,26 @@
   --radius-3xl: 2rem;
 }
 
+/* Height of the top menu and the page padding: full-height screens (map, tracking, calendar) subtract them. */
+:root {
+  --nav-h: 4rem;
+  --page-pad: 2rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --nav-h: 5.25rem;
+    --page-pad: 3rem;
+  }
+}
+
+/* A strip that scrolls sideways without showing a scrollbar (the phone menu). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 html,
 body,
 #root {

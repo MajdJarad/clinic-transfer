@@ -162,7 +162,7 @@ export function CalendarPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-5.5rem)] min-h-[560px] flex-col gap-4">
+    <div className="flex h-[calc(100dvh-var(--nav-h)-var(--page-pad)-2.5rem)] min-h-[560px] flex-col gap-4">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="secondary" size="sm" onClick={() => setAnchor(new Date())}>
@@ -226,7 +226,7 @@ export function CalendarPage() {
 
       <div className="flex min-h-0 flex-1 gap-4">
         {/* Sidebar */}
-        <aside className="hidden w-60 shrink-0 flex-col gap-4 lg:flex">
+        <aside className="no-scrollbar hidden min-h-0 w-60 shrink-0 flex-col gap-4 overflow-y-auto lg:flex">
           <Button onClick={() => openCreate(view === 'month' ? anchor : startOfDay(anchor))} className="w-full">
             {t('calendar.newTrip')}
           </Button>
