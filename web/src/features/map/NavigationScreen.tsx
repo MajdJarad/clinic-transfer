@@ -618,7 +618,7 @@ export function NavigationScreen({ destination, mode, route, avoid, arrivalActio
       )}
 
       {/* ───── Turn banner ───── */}
-      <div className="absolute inset-x-3 top-3 z-10 space-y-2.5 sm:inset-x-auto sm:start-4 sm:top-4 sm:w-96" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <div className="absolute inset-x-3 top-3 z-10 space-y-2.5 sm:inset-x-auto sm:start-4 sm:top-4 sm:w-[340px]" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <div className={`overflow-hidden ${MAP_PANEL}`}>
           <div className="flex items-center gap-3.5 p-3.5">
             <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-brand-600 text-white shadow-md">
