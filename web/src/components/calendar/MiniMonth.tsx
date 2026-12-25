@@ -1,5 +1,5 @@
 import { useI18n } from '../../i18n';
-import { weekdayShortKeys } from '../../labels';
+import { weekdayKeys, weekdayNarrowKeys } from '../../labels';
 import { isSameDay, startOfMonth, startOfWeek, addDays, formatMonthYear } from '../../lib/date';
 
 interface MiniMonthProps {
@@ -38,8 +38,8 @@ export function MiniMonth({ month, selected, onSelect, onChangeMonth }: MiniMont
         </div>
       </div>
       <div className="grid grid-cols-7 gap-0.5 text-center">
-        {weekdayShortKeys.map((key) => (
-          <div key={key} className="py-1 text-[11px] font-medium text-muted">
+        {weekdayNarrowKeys.map((key, i) => (
+          <div key={key} className="py-1 text-[11px] font-medium text-muted" title={t(weekdayKeys[i])}>
             {t(key)}
           </div>
         ))}
