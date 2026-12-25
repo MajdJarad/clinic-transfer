@@ -28,7 +28,7 @@ export function AlertsBanner() {
   if (!alerts.length) return null;
   const shown = alerts.slice(0, 2);
   return (
-    <div ref={box} className="sticky top-[var(--nav-h)] z-20 space-y-2 px-4 pt-3 md:px-6" data-testid="alerts-banner" role="alert">
+    <div ref={box} className="sticky top-[var(--topbar-h)] z-20 space-y-2 px-4 pt-3 md:px-6" data-testid="alerts-banner" role="alert">
       {shown.map((a) => {
         const open = a.status === 'OPEN';
         return (
