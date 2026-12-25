@@ -26,3 +26,12 @@ export function Logo({ className, style }: { className?: string; style?: CSSProp
     </svg>
   );
 }
+
+/** The emblem alone (the eight-wedge sun), for tight places. */
+export function Emblem({ className, style }: { className?: string; style?: CSSProperties }) {
+  return (
+    <svg viewBox="0 0 32.5 32.5" className={className} style={style} role="img" aria-label="MEDICO" direction="ltr">
+      <path d={EMBLEM} fill="var(--logo-emblem, #01AEA8)" fillRule="evenodd" transform="translate(-27.2455 -20.4341) scale(0.194611)" />
+    </svg>
+  );
+}

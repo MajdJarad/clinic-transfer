@@ -101,7 +101,7 @@ export function Trips() {
         }
       />
 
-      <Card className="flex flex-wrap items-end gap-3 p-4">
+      <Card flat className="flex flex-wrap items-end gap-3 rounded-xl bg-surface2 p-3.5">
         <Field label={t('trips.date')}>
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
@@ -126,7 +126,7 @@ export function Trips() {
         </Button>
       </Card>
 
-      <Card className="p-4">
+      <Card flat>
         {loading ? (
           <EmptyState text={t('common.loading')} />
         ) : trips.length === 0 ? (

@@ -72,7 +72,7 @@ export function Patients() {
         <Button onClick={openCreate}>+ مريض جديد</Button>
       </div>
 
-      <Card className="p-4">
+      <Card flat>
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}

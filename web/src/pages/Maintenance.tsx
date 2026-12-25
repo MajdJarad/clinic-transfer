@@ -77,7 +77,7 @@ export function MaintenancePage() {
         action={<Button onClick={() => setOpen(true)}>{t('maintenance.new')}</Button>}
       />
 
-      <Card className="p-4">
+      <Card flat>
         {loading ? (
           <EmptyState text={t('common.loading')} />
         ) : records.length === 0 ? (

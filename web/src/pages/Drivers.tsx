@@ -28,7 +28,7 @@ export function Drivers() {
     <div className="space-y-5">
       <PageHeader title={t('drivers.title')} subtitle={t('drivers.subtitle')} />
 
-      <Card className="p-4">
+      <Card flat>
         {loading ? (
           <EmptyState text={t('common.loading')} />
         ) : drivers.length === 0 ? (

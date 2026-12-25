@@ -55,10 +55,10 @@ export function Dashboard() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} />
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-card lg:grid-cols-4" data-testid="stats">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4 lg:gap-x-10" data-testid="stats">
         <Stat
           label={t('dashboard.availableDrivers')}
           value={summary?.drivers.available ?? 0}
@@ -81,18 +81,8 @@ export function Dashboard() {
         />
       </div>
 
-      <Card className="p-4">
-        <SectionTitle>{t('dashboard.liveTracking')}</SectionTitle>
-        <MapView
-          points={points}
-          height={340}
-          center={mapConfig.defaultCenter}
-          zoom={mapConfig.defaultZoom}
-        />
-        {points.length === 0 && <p className="mt-2 text-center text-xs text-muted">{t('dashboard.noLocations')}</p>}
-      </Card>
-
-      <Card className="p-4">
+      <div className="grid items-start gap-8 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <Card flat>
         <SectionTitle>{t('dashboard.todayTripsList')}</SectionTitle>
         {loading ? (
           <EmptyState text={t('common.loading')} />
@@ -139,6 +129,17 @@ export function Dashboard() {
           </div>
         )}
       </Card>
+      <Card flat>
+        <SectionTitle>{t('dashboard.liveTracking')}</SectionTitle>
+        <MapView
+          points={points}
+          height={340}
+          center={mapConfig.defaultCenter}
+          zoom={mapConfig.defaultZoom}
+        />
+        {points.length === 0 && <p className="mt-2 text-center text-xs text-muted">{t('dashboard.noLocations')}</p>}
+      </Card>
+      </div>
 
       <WhatsAppModal trip={waTrip} onClose={() => setWaTrip(null)} />
     </div>

@@ -12,10 +12,23 @@ export function Spinner({ className = '' }: { className?: string }) {
   );
 }
 
-/** A surface: white, one hairline border, the lightest shadow. */
-export function Card({ children, className = '', 'data-testid': testId }: { children: ReactNode; className?: string; 'data-testid'?: string }) {
+/**
+ * A boxed surface: white, one hairline border, the lightest shadow. `flat` drops the box (for a list or table that
+ * sits directly on the page): the content is separated by whitespace and hairlines instead.
+ */
+export function Card({
+  children,
+  className = '',
+  flat = false,
+  'data-testid': testId,
+}: {
+  children: ReactNode;
+  className?: string;
+  flat?: boolean;
+  'data-testid'?: string;
+}) {
   return (
-    <div className={`rounded-2xl border border-border bg-surface shadow-card ${className}`} data-testid={testId}>
+    <div className={`${flat ? '' : 'rounded-2xl border border-border bg-surface shadow-card'} ${className}`} data-testid={testId}>
       {children}
     </div>
   );
@@ -158,16 +171,18 @@ export function Modal({
   );
 }
 
-const statusColors: Record<string, string> = {
-  green: 'bg-[var(--tint-sage)] text-emerald-800 dark:text-emerald-300',
-  blue: 'bg-[var(--tint-sky)] text-sky-800 dark:text-sky-300',
-  amber: 'bg-[var(--tint-butter)] text-amber-800 dark:text-amber-300',
-  red: 'bg-[var(--tint-rose)] text-red-800 dark:text-red-300',
-  slate: 'bg-surface2 text-muted',
-  purple: 'bg-[var(--tint-lilac)] text-violet-800 dark:text-violet-300',
+// A status is a coloured dot and a plain word: the colour says what kind (done / under way / problem), the text
+// stays the normal ink so it is always readable.
+const statusDots: Record<string, string> = {
+  green: 'bg-emerald-500',
+  blue: 'bg-sky-500',
+  amber: 'bg-amber-500',
+  red: 'bg-red-500',
+  slate: 'bg-slate-400',
+  purple: 'bg-violet-500',
 };
 
-const statusTone: Record<string, keyof typeof statusColors> = {
+const statusTone: Record<string, keyof typeof statusDots> = {
   SCHEDULED: 'slate',
   ASSIGNED: 'blue',
   EN_ROUTE: 'amber',
@@ -185,12 +200,12 @@ const statusTone: Record<string, keyof typeof statusColors> = {
   DONE: 'green',
 };
 
-/** A status: a small tinted tag with a dot. Colour only ever means something (done / under way / problem). */
+/** A status: a coloured dot and its name. Colour only ever means something (done / under way / problem). */
 export function StatusPill({ status, label }: { status: string; label: string }) {
-  const tone = statusColors[statusTone[status] ?? 'slate'];
+  const dot = statusDots[statusTone[status] ?? 'slate'];
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${tone}`}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" aria-hidden />
+    <span className="inline-flex items-center gap-2 whitespace-nowrap text-[13px] font-medium text-fg">
+      <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden />
       {label}
     </span>
   );
@@ -211,10 +226,10 @@ export function ErrorText({ children }: { children?: ReactNode }) {
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
-        <h1 className="text-[22px] font-semibold leading-7 tracking-tight text-fg">{title}</h1>
-        {subtitle && <p className="mt-0.5 text-[13px] text-muted">{subtitle}</p>}
+        <h1 className="text-2xl font-semibold leading-8 tracking-tight text-fg lg:text-[28px] lg:leading-9">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       </div>
       {action}
     </div>

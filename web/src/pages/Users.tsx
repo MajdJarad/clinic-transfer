@@ -64,7 +64,7 @@ export function Users() {
         action={<Button onClick={() => setOpen(true)}>{t('users.new')}</Button>}
       />
 
-      <Card className="p-4">
+      <Card flat>
         {loading ? (
           <EmptyState text={t('common.loading')} />
         ) : (

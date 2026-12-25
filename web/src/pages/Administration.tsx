@@ -98,7 +98,7 @@ function UsersTab() {
         </Button>
       </div>
 
-      <Card className="p-4">
+      <Card flat>
         {loading ? <EmptyState text={t('common.loading')} /> : (
           <div className="overflow-x-auto">
             <table className="table-cards w-full text-sm">

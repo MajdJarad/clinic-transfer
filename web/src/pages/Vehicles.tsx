@@ -231,7 +231,7 @@ export function Vehicles() {
       </Card>
 
       {/* Vehicles Table */}
-      <Card className="p-4">
+      <Card flat>
         {loading ? (
           <EmptyState text={t('common.loading')} />
         ) : filteredVehicles.length === 0 ? (
