@@ -73,3 +73,14 @@ export const weekdayShortKeys = [
   'weekdayShort.5',
   'weekdayShort.6',
 ];
+
+/** One letter per weekday, for narrow places (the mini month). */
+export const weekdayNarrowKeys = [
+  'weekdayNarrow.0',
+  'weekdayNarrow.1',
+  'weekdayNarrow.2',
+  'weekdayNarrow.3',
+  'weekdayNarrow.4',
+  'weekdayNarrow.5',
+  'weekdayNarrow.6',
+];
