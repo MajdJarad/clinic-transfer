@@ -108,7 +108,7 @@ export function DirectionsPanel(p: DirectionsPanelProps) {
             type="button"
             disabled={!p.canStart}
             onClick={p.onStart}
-            className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand-600 px-4 text-xs font-medium text-white shadow-md transition hover:bg-brand-700 disabled:opacity-50"
+            className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 text-xs font-medium text-white shadow-md transition hover:bg-brand-700 disabled:opacity-50"
           >
             <Icon name="compass" />
             <span>انطلق</span>
@@ -167,7 +167,7 @@ export function DirectionsPanel(p: DirectionsPanelProps) {
                   href={`https://wa.me/${p.trip.patientPhone.replace(/[^\d]/g, '')}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="shrink-0 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-medium text-white shadow-md hover:bg-emerald-700"
+                  className="shrink-0 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700"
                 >
                   واتساب
                 </a>
@@ -182,7 +182,7 @@ export function DirectionsPanel(p: DirectionsPanelProps) {
               <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--tint-rose)] px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300">
                 <span>{p.routeError}</span>
                 {p.retryable && (
-                  <button type="button" onClick={p.onRetry} className="shrink-0 rounded-full bg-red-600 px-3 py-1 font-medium text-white">
+                  <button type="button" onClick={p.onRetry} className="shrink-0 rounded-lg bg-red-600 px-3 py-1 font-medium text-white">
                     إعادة المحاولة
                   </button>
                 )}
@@ -266,7 +266,7 @@ export function DirectionsPanel(p: DirectionsPanelProps) {
                         <select
                           value={p.depart.mode}
                           onChange={(e) => p.onDepart({ ...p.depart, mode: e.target.value as 'now' | 'later', local: p.depart.local || nowLocalMin() })}
-                          className="rounded-full bg-surface px-3 py-1.5 text-xs text-fg shadow-sm outline-none"
+                          className="rounded-lg border border-[var(--border-strong)] bg-surface px-2.5 py-1.5 text-xs text-fg outline-none"
                           data-testid="depart-mode"
                         >
                           <option value="now">الآن</option>
@@ -278,7 +278,7 @@ export function DirectionsPanel(p: DirectionsPanelProps) {
                             min={nowLocalMin()}
                             value={p.depart.local}
                             onChange={(e) => p.onDepart({ ...p.depart, local: e.target.value })}
-                            className="rounded-full bg-surface px-3 py-1.5 text-xs text-fg shadow-sm outline-none"
+                            className="rounded-lg border border-[var(--border-strong)] bg-surface px-2.5 py-1.5 text-xs text-fg outline-none"
                             dir="ltr"
                             data-testid="depart-time"
                           />

@@ -48,7 +48,7 @@ export function UpdateBanner() {
       className="fixed inset-x-3 bottom-3 z-[100] mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white shadow-2xl"
     >
       <span><Icon name="refresh" inline />يتوفر إصدار أحدث من التطبيق</span>
-      <button type="button" onClick={() => window.location.reload()} className="rounded-lg bg-white px-3 py-1 text-xs font-black text-blue-700" data-testid="update-reload">
+      <button type="button" onClick={() => window.location.reload()} className="rounded-lg bg-white px-3 py-1 text-xs font-semibold text-blue-700" data-testid="update-reload">
         تحديث الآن
       </button>
     </div>

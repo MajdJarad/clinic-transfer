@@ -128,8 +128,8 @@ export function PlaceInput({
         className={
           variant === 'bare'
             ? 'flex h-10 items-center gap-2.5 px-1'
-            : `flex h-11 items-center gap-2.5 rounded-2xl border bg-surface2 px-3 transition focus-within:border-brand-500/40 focus-within:bg-surface focus-within:ring-4 focus-within:ring-[color-mix(in_srgb,var(--ring)_14%,transparent)] ${
-                unresolved ? 'border-amber-500/70' : 'border-transparent'
+            : `flex h-10 items-center gap-2.5 rounded-lg border bg-surface px-3 transition focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600/25 max-md:h-11 ${
+                unresolved ? 'border-amber-600' : 'border-[var(--border-strong)]'
               }`
         }
       >
@@ -179,7 +179,7 @@ export function PlaceInput({
       {showList && (
         <div
           role="listbox"
-          className="absolute inset-x-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-3xl bg-surface p-2 text-sm shadow-2xl"
+          className="absolute inset-x-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-xl border border-border bg-surface p-1.5 text-sm shadow-lg"
         >
           {onUseCurrentLocation && (
             <button

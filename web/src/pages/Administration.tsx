@@ -101,7 +101,7 @@ function UsersTab() {
       <Card className="p-4">
         {loading ? <EmptyState text={t('common.loading')} /> : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="table-cards w-full text-sm">
               <thead className="text-xs text-muted">
                 <tr className="border-b border-border">
                   <th className="py-2 text-start font-medium">الاسم</th>
@@ -120,7 +120,8 @@ function UsersTab() {
                     <td className="py-3 text-muted" dir="ltr">{u.phone ?? '—'}</td>
                     <td className="py-3">
                       <Select
-                        className="w-36 !py-1 text-xs"
+                        className="w-36 !h-8 text-[13px] max-md:!h-10"
+                        aria-label="الدور"
                         value={u.role}
                         onChange={(e) => changeRole(u, e.target.value as Role)}
                       >

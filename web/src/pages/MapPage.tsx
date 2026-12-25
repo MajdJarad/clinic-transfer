@@ -389,7 +389,7 @@ export function MapScreen({ className, trip: driverTrip, onStartTrip }: MapScree
     <div
       className={`w-full overflow-hidden bg-slate-900 ${
         // (not "relative" while full screen: it would override "fixed")
-        isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen' : `relative rounded-3xl ${className ?? 'h-[calc(100dvh-var(--nav-h)-var(--page-pad)-var(--chrome-extra,0px))]'}`
+        isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen' : `relative rounded-2xl border border-border ${className ?? 'h-[calc(100dvh-var(--nav-h)-var(--page-pad)-var(--chrome-extra,0px))]'}`
       }`}
     >
       <div ref={gm.divRef} className="z-0 h-full w-full" />
@@ -451,7 +451,7 @@ export function MapScreen({ className, trip: driverTrip, onStartTrip }: MapScree
       </div>
 
       {notice && (
-        <div className="absolute inset-x-0 top-20 z-40 mx-auto w-fit max-w-[90%] rounded-full bg-slate-900/90 px-5 py-2.5 text-sm font-medium text-white shadow-float backdrop-blur-xl sm:top-4" role="status" data-testid="notice">
+        <div className="absolute inset-x-0 top-20 z-40 mx-auto w-fit max-w-[90%] rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-float sm:top-4" role="status" data-testid="notice">
           {notice}
         </div>
       )}

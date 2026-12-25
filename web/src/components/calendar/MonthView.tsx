@@ -20,7 +20,7 @@ export function MonthView({ month, events, colorFor, onDayClick, onEventClick, o
   const days = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-surface shadow-card">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
       <div className="grid grid-cols-7 border-b border-border">
         {weekdayShortKeys.map((key) => (
           <div key={key} className="border-s border-border py-2 text-center text-xs font-medium text-muted">
@@ -55,14 +55,14 @@ export function MonthView({ month, events, colorFor, onDayClick, onEventClick, o
                   <button
                     key={t.id}
                     onClick={() => onEventClick(t)}
-                    className="flex items-center gap-1 truncate rounded border-s-2 px-1.5 py-0.5 text-start text-[10px] font-medium text-fg"
+                    className="flex items-center gap-1 truncate rounded border-s-2 px-1.5 py-0.5 text-start text-[11px] font-medium text-fg"
                     style={{ backgroundColor: tint(colorFor(t), 16), borderInlineStartColor: colorFor(t) }}
                   >
                     <span className="truncate">{formatTime(new Date(t.scheduledAt), intl)} {t.patientName}</span>
                   </button>
                 ))}
                 {dayEvents.length > shown.length && (
-                  <button onClick={() => onDayClick(day)} className="px-1 text-start text-[10px] text-muted hover:text-fg">
+                  <button onClick={() => onDayClick(day)} className="px-1 text-start text-[11px] text-muted hover:text-fg">
                     {t('calendar.more', { count: dayEvents.length - shown.length })}
                   </button>
                 )}

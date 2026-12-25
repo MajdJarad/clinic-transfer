@@ -127,13 +127,13 @@ export function MapView({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-3xl" style={{ height }}>
+    <div className="relative overflow-hidden rounded-xl border border-border" style={{ height }}>
       <div ref={gm.divRef} className="h-full w-full" />
       <button
         type="button"
         onClick={() => setShowTraffic((s) => !s)}
         className={`absolute top-3 z-[5] rounded-lg px-3 py-1.5 text-xs font-medium shadow ${
-          showTraffic ? 'bg-brand-600 text-white' : 'bg-surface/95 text-fg'
+          showTraffic ? 'bg-brand-600 text-white' : 'bg-surface text-fg'
         }`}
         style={{ insetInlineEnd: '0.75rem' }}
       >

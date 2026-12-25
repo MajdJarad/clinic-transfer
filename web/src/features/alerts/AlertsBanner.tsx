@@ -14,7 +14,7 @@ const WarnIcon = () => (
 );
 
 const ghost =
-  'rounded-full bg-white/70 px-3.5 py-1.5 text-xs font-medium shadow-sm transition hover:bg-white dark:bg-white/10 dark:hover:bg-white/20';
+  'rounded-lg border border-red-900/15 bg-white/70 px-3 py-1.5 text-xs font-medium transition hover:bg-white max-md:py-2.5 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/20';
 
 /**
  * Unresolved driver alerts, kept above the page content (never on top of it) while any is open.
@@ -35,7 +35,7 @@ export function AlertsBanner() {
           <div
             key={a.id}
             data-testid={`alert-${a.id}`}
-            className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-3xl px-4 py-3 shadow-lg ${open ? 'alarm-pulse ring-2 ring-red-500/60 ' : ''}${
+            className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-4 py-3 shadow-sm ${open ? 'alarm-pulse ring-2 ring-red-500/60 ' : ''}${
               open
                 ? 'bg-[var(--tint-rose)] text-red-900 dark:text-red-100'
                 : 'bg-[var(--tint-butter)] text-amber-900 dark:text-amber-100'
@@ -66,7 +66,7 @@ export function AlertsBanner() {
                 </a>
               )}
               {open && (
-                <button onClick={() => void ack(a.id)} className="rounded-full bg-red-600 px-4 py-1.5 text-xs font-medium text-white shadow-md transition hover:bg-red-700" data-testid="alert-ack">
+                <button onClick={() => void ack(a.id)} className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition hover:bg-red-700 max-md:py-2.5" data-testid="alert-ack">
                   استلمت
                 </button>
               )}
@@ -78,7 +78,7 @@ export function AlertsBanner() {
         );
       })}
       {alerts.length > shown.length && (
-        <Link to="/alerts" className="block rounded-full bg-red-100 px-3 py-1.5 text-center text-xs font-medium text-red-800 dark:bg-red-500/15 dark:text-red-200">
+        <Link to="/alerts" className="block rounded-lg bg-red-100 px-3 py-1.5 text-center text-xs font-medium text-red-800 dark:bg-red-500/15 dark:text-red-200">
           + {alerts.length - shown.length} إنذارات أخرى
         </Link>
       )}

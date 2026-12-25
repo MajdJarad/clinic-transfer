@@ -126,15 +126,15 @@ export function AlertsProvider({ children }: { children: ReactNode }) {
           <div aria-hidden className="alarm-flash pointer-events-none fixed inset-0 z-[80]" data-testid="alarm-flash" />
           <div className="fixed inset-x-0 bottom-6 z-[85] flex justify-center" data-testid="alarm-controls">
             {blocked && !muted ? (
-              <button type="button" onClick={enableAudio} className="rounded-full bg-red-600 px-5 py-3 text-sm font-medium text-white shadow-float" data-testid="alarm-enable">
+              <button type="button" onClick={enableAudio} className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white shadow-float" data-testid="alarm-enable">
                 <Icon name="volume" inline /> اضغط هنا لتفعيل صوت الإنذار
               </button>
             ) : muted ? (
-              <button type="button" onClick={() => setMuted(false)} className="rounded-full bg-surface px-5 py-3 text-sm font-medium text-fg shadow-float" data-testid="alarm-unmute">
+              <button type="button" onClick={() => setMuted(false)} className="rounded-lg bg-surface px-4 py-2.5 text-sm font-medium text-fg shadow-float" data-testid="alarm-unmute">
                 <Icon name="volume" inline /> تشغيل صوت الإنذار
               </button>
             ) : (
-              <button type="button" onClick={() => setMuted(true)} className="rounded-full bg-surface px-5 py-3 text-sm font-medium text-fg shadow-float" data-testid="alarm-mute">
+              <button type="button" onClick={() => setMuted(true)} className="rounded-lg bg-surface px-4 py-2.5 text-sm font-medium text-fg shadow-float" data-testid="alarm-mute">
                 <Icon name="volume-off" inline /> كتم الصوت
               </button>
             )}

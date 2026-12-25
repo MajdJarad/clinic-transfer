@@ -84,7 +84,7 @@ export function MaintenancePage() {
           <EmptyState text={t('maintenance.empty')} />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-start text-sm">
+            <table className="table-cards w-full text-start text-sm">
               <thead className="text-xs text-muted">
                 <tr className="border-b border-border">
                   <th className="py-2 text-start font-medium">{t('maintenance.vehicle')}</th>
@@ -119,7 +119,8 @@ export function MaintenancePage() {
                     <td className="py-3">
                       <div className="flex flex-wrap gap-1">
                         <Select
-                          className="w-32 !py-1 text-xs"
+                          className="w-32 !h-8 text-[13px] max-md:!h-10"
+                          aria-label={t('maintenance.status')}
                           value={r.status}
                           onChange={(e) => setStatus(r.id, e.target.value)}
                         >

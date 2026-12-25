@@ -19,7 +19,7 @@ function MoonIcon() {
   );
 }
 
-/** `compact`: the small outlined form used inside the top bar; otherwise the round floating button. */
+/** One outlined square button; `compact` is the 32px form used inside the top bar, otherwise 36px (40px on a phone). */
 export function ThemeToggle({ className = '', compact = false }: { className?: string; compact?: boolean }) {
   const { theme, toggle } = useTheme();
   const { t } = useI18n();
@@ -30,8 +30,8 @@ export function ThemeToggle({ className = '', compact = false }: { className?: s
       onClick={toggle}
       title={label}
       aria-label={label}
-      className={`grid place-items-center text-muted transition hover:text-fg active:scale-95 ${
-        compact ? 'h-8 w-8 rounded-lg border border-border hover:bg-surface2' : 'h-10 w-10 rounded-full bg-surface shadow-md'
+      className={`grid place-items-center rounded-lg border border-border bg-surface text-muted transition hover:bg-surface2 hover:text-fg ${
+        compact ? 'h-8 w-8' : 'h-9 w-9 max-md:h-10 max-md:w-10'
       } ${className}`}
     >
       {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
@@ -46,8 +46,8 @@ export function LanguageSelect({ className = '', compact = false }: { className?
       value={locale}
       onChange={(e) => setLocale(e.target.value as Locale)}
       aria-label={t('common.language')}
-      className={`bg-surface text-sm text-fg outline-none focus:ring-4 focus:ring-[color-mix(in_srgb,var(--ring)_16%,transparent)] ${
-        compact ? 'h-8 rounded-lg border border-border px-2' : 'h-10 rounded-full px-3 shadow-md'
+      className={`rounded-lg border border-border bg-surface text-sm text-fg outline-none transition hover:bg-surface2 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25 ${
+        compact ? 'h-8 px-2' : 'h-9 px-2.5 max-md:h-10'
       } ${className}`}
     >
       {LOCALES.map((l) => (
