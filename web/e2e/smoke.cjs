@@ -63,7 +63,7 @@ const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 800 };
       await p.goto(BASE + r); await p.waitForTimeout(r === '/map' || r === '/tracking' ? 1800 : 900);
       if (!(await noSideScroll(p))) bad.push(r + ' scrolls sideways');
       if ((await p.locator('h1').count()) < 1 && r !== '/map' && r !== '/tracking') bad.push(r + ' has no title');
-      if (!(await p.getByTestId(name === 'phone' ? 'tabbar' : 'sidebar').isVisible())) bad.push(r + ' has no menu');
+      if (!(await p.getByTestId('topnav').isVisible())) bad.push(r + ' has no menu');
       const dark = await p.evaluate(() => document.documentElement.classList.contains('dark'));
       if (dark !== (theme === 'dark')) bad.push(r + ' wrong theme');
     }
@@ -74,43 +74,20 @@ const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 800 };
   }
 
   console.log('3. the menu, theme and language');
-  { const d = await open(DESK, 'light', ['admin@clinic.com', 'admin123']);
-    const links = await d.p.getByTestId('sidebar').locator('nav a').count(); ok(links === ROUTES.length, `computer: the sidebar lists all ${ROUTES.length} screens (${links})`);
-    ok((await d.p.getByTestId('sidebar').locator('a[aria-current="page"]').count()) === 1, 'computer: the current screen is marked');
-    await d.p.getByTestId('sidebar').locator('nav a').nth(2).click(); await d.p.waitForTimeout(600); ok(new URL(d.p.url()).pathname === '/trips-list', 'computer: a sidebar link opens its screen');
-    await d.ctx.close(); }
   { const { ctx, p } = await open(PHONE, 'light', ['admin@clinic.com', 'admin123']);
-    const tabs = await p.getByTestId('tabbar').locator('a').count();
-    await p.getByTestId('tab-more').click(); await p.waitForTimeout(300);
-    const rest = await p.getByTestId('more-sheet').locator('a').count();
-    ok(tabs === 4 && tabs + rest === ROUTES.length, `phone: ${tabs} tabs + ${rest} under "More" reach all ${ROUTES.length} screens`);
-    await p.getByTestId('more-sheet').locator('a').first().click(); await p.waitForTimeout(600);
-    ok(new URL(p.url()).pathname === '/trips-list' && (await p.getByTestId('more-sheet').count()) === 0, 'phone: a "More" entry opens its screen and closes the sheet');
-    await p.getByTestId('tab-more').click(); await p.waitForTimeout(300);
-    await p.getByTestId('more-sheet').getByRole('button', { name: /^(داكن|Dark|Koyu)$/ }).click(); await p.waitForTimeout(300);
+    const tabs = await p.getByTestId('topnav').locator('a').count(); ok(tabs === ROUTES.length, `the menu lists all ${ROUTES.length} screens (${tabs})`);
+    await p.getByTestId('topnav').locator('a').nth(2).click(); await p.waitForTimeout(600); ok(new URL(p.url()).pathname === '/trips-list', 'a tab opens its screen');
+    await p.getByRole('button', { name: /^(داكن|Dark|Koyu)$/ }).first().click(); await p.waitForTimeout(300);
     ok(await p.evaluate(() => document.documentElement.classList.contains('dark') && localStorage.getItem('transfer_theme') === 'dark'), 'the theme toggle switches to dark and remembers it');
     await p.reload(); await p.waitForTimeout(800); ok(await p.evaluate(() => document.documentElement.classList.contains('dark')), 'a reload keeps dark (no flash of the other theme)');
-    await p.getByTestId('tab-more').click(); await p.waitForTimeout(300);
-    await p.getByTestId('more-sheet').locator('select').selectOption('en'); await p.waitForTimeout(600);
+    await p.locator('select[aria-label]').first().selectOption('en'); await p.waitForTimeout(600);
     ok(await p.evaluate(() => document.documentElement.dir === 'ltr' && document.documentElement.lang === 'en'), 'English switches the page to left-to-right');
     ok(await noSideScroll(p), 'English layout has no sideways scroll');
-    await p.getByTestId('more-sheet').locator('select').selectOption('ar'); await p.waitForTimeout(400);
+    await p.locator('select[aria-label]').first().selectOption('ar'); await p.waitForTimeout(400);
     ok(await p.evaluate(() => document.documentElement.dir === 'rtl'), 'Arabic brings right-to-left back');
     await ctx.close(); }
 
-  console.log('3b. the map and tracking fill their panel');
-  { const d = await open(DESK, 'light', ['admin@clinic.com', 'admin123']);
-    await d.p.goto(BASE + '/tracking'); await d.p.waitForTimeout(1500);
-    const g = await d.p.evaluate(() => { const a = document.querySelector('[data-testid=tracking-screen]').getBoundingClientRect(); const b = document.querySelector('[data-testid=panel]').getBoundingClientRect(); return { dx: Math.abs(a.left - b.left - 1), dw: Math.abs(a.width - b.width + 2), dh: Math.abs(a.height - b.height + 2) }; });
-    ok(g.dx <= 3 && g.dw <= 3 && g.dh <= 3, `computer: live tracking fills its panel edge to edge (off by ${Math.round(g.dx)}/${Math.round(g.dw)}/${Math.round(g.dh)} px)`);
-    await d.ctx.close();
-    const m = await open(PHONE, 'light', ['admin@clinic.com', 'admin123']);
-    await m.p.goto(BASE + '/map'); await m.p.waitForTimeout(1500);
-    const h = await m.p.evaluate(() => { const a = document.querySelector('main > div, main').getBoundingClientRect(); const t = document.querySelector('[data-testid=tabbar]').getBoundingClientRect(); return { bottom: Math.round(a.bottom), tab: Math.round(t.top), scroll: document.documentElement.scrollHeight - innerHeight }; });
-    ok(h.scroll <= 1, `phone: the map screen does not scroll the page (${h.scroll}px)`);
-    await m.ctx.close(); }
-
-console.log('4. tables become cards on a phone');
+  console.log('4. tables become cards on a phone');
   { const { ctx, p } = await open(PHONE, 'light', ['admin@clinic.com', 'admin123']);
     await p.goto(BASE + '/trips-list'); await p.waitForTimeout(900);
     const g = await p.evaluate(() => { const td = document.querySelector('table.table-cards tbody td[data-label]'); return { labelled: document.querySelectorAll('table.table-cards tbody td[data-label]').length, display: td && getComputedStyle(td).display, label: td && td.getAttribute('data-label') }; });

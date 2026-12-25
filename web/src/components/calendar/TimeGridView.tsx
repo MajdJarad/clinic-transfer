@@ -186,7 +186,7 @@ export function TimeGridView({
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-surface shadow-card">
       <div className="flex shrink-0 border-b border-border">
         <div className="w-14 shrink-0" />
         {days.map((day) => {
@@ -287,7 +287,7 @@ export function TimeGridView({
                         title={`${trip.patientName} - ${formatTime(new Date(trip.scheduledAt), intl)}`}
                       >
                         <div className="truncate font-medium">{trip.patientName}</div>
-                        <div className="truncate text-[11px] text-muted">
+                        <div className="truncate text-[11px] text-[var(--sidebar-fg)]">
                           {formatTime(new Date(trip.scheduledAt), intl)}
                         </div>
                       </div>

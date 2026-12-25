@@ -124,7 +124,7 @@ export function AlertsProvider({ children }: { children: ReactNode }) {
         <>
           {/* The whole screen pulses red (never blocks a tap). */}
           <div aria-hidden className="alarm-flash pointer-events-none fixed inset-0 z-[80]" data-testid="alarm-flash" />
-          <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[85] flex justify-center lg:bottom-6" data-testid="alarm-controls">
+          <div className="fixed inset-x-0 bottom-6 z-[85] flex justify-center" data-testid="alarm-controls">
             {blocked && !muted ? (
               <button type="button" onClick={enableAudio} className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white shadow-float" data-testid="alarm-enable">
                 <Icon name="volume" inline /> اضغط هنا لتفعيل صوت الإنذار

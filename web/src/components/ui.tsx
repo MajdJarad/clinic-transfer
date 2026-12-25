@@ -13,8 +13,8 @@ export function Spinner({ className = '' }: { className?: string }) {
 }
 
 /**
- * A boxed surface: white, one hairline border, the lightest shadow. `flat` drops the box (for a list or table that
- * sits directly on the page): the content is separated by whitespace and hairlines instead.
+ * A board: white (dark teal), a 1px edge and a 2px ledge underneath, on the pale canvas.
+ * `flat` drops the board (for a list that sits directly on the canvas).
  */
 export function Card({
   children,
@@ -28,7 +28,7 @@ export function Card({
   'data-testid'?: string;
 }) {
   return (
-    <div className={`${flat ? '' : 'rounded-2xl border border-border bg-surface shadow-card'} ${className}`} data-testid={testId}>
+    <div className={`${flat ? '' : 'rounded-2xl bg-surface shadow-card'} ${className}`} data-testid={testId}>
       {children}
     </div>
   );
@@ -36,8 +36,8 @@ export function Card({
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="text-[15px] font-semibold text-fg">{children}</h2>
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <h2 className="text-base font-bold text-fg">{children}</h2>
       {action}
     </div>
   );
@@ -59,20 +59,20 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const variants: Record<string, string> = {
-    primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700',
-    secondary: 'border border-border bg-surface text-fg shadow-sm hover:bg-surface2',
-    danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700',
-    success: 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700',
+    primary: 'bg-brand-600 text-white hover:bg-brand-700',
+    secondary: 'border-[1.5px] border-fg bg-transparent text-fg hover:bg-fg hover:text-surface',
+    danger: 'bg-red-600 text-white hover:bg-red-700',
+    success: 'bg-emerald-600 text-white hover:bg-emerald-700',
     ghost: 'bg-transparent text-muted hover:bg-surface2 hover:text-fg',
   };
   // Phones get taller targets (44 / 40 px); the desktop stays compact.
   const sizes: Record<string, string> = {
     sm: 'h-8 px-3 text-[13px] max-md:h-10',
-    md: 'h-9 px-3.5 text-[13.5px] max-md:h-11',
+    md: 'h-10 px-4 text-sm max-md:h-11',
   };
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}`}
       disabled={disabled || loading}
       {...rest}
     >
@@ -93,7 +93,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[13px] font-medium text-fg">{label}</span>
+      <span className="mb-1.5 block text-[13px] font-semibold text-fg">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-muted">{hint}</span>}
     </label>
@@ -102,14 +102,14 @@ export function Field({
 
 // A form control: a visible 3:1 edge, an accent border + ring on focus.
 const fieldBase =
-  'w-full rounded-lg border border-[var(--border-strong)] bg-surface px-3 text-sm text-fg outline-none transition placeholder:text-muted hover:border-fg/50 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25 disabled:cursor-not-allowed disabled:opacity-60';
+  'w-full rounded-xl border-[1.5px] border-[var(--border-strong)] bg-surface px-3.5 text-sm text-fg outline-none transition placeholder:text-muted hover:border-fg/50 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25 disabled:cursor-not-allowed disabled:opacity-60';
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={`${fieldBase} h-9 max-md:h-11 ${props.className ?? ''}`} />;
+  return <input {...props} className={`${fieldBase} h-10 max-md:h-11 ${props.className ?? ''}`} />;
 }
 
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={`${fieldBase} h-9 max-md:h-11 ${props.className ?? ''}`} />;
+  return <select {...props} className={`${fieldBase} h-10 max-md:h-11 ${props.className ?? ''}`} />;
 }
 
 export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -147,42 +147,41 @@ export function Modal({
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/40 sm:items-start sm:p-4" onClick={onClose}>
       <div
-        className={`w-full ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'} max-h-[92dvh] overflow-y-auto rounded-t-2xl border border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl sm:mt-10 sm:max-h-none sm:overflow-visible sm:rounded-2xl sm:pb-0`}
+        className={`w-full ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'} max-h-[92dvh] overflow-y-auto rounded-t-3xl bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl sm:mt-10 sm:max-h-none sm:overflow-hidden sm:rounded-3xl sm:pb-0`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label={title}
       >
-        <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-border sm:hidden" aria-hidden />
-        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
-          <h3 className="text-[15px] font-semibold text-fg">{title}</h3>
+        <div className="on-ink flex items-center justify-between gap-3 bg-hdr px-6 py-4 text-hdr-fg">
+          <h3 className="text-lg font-bold">{title}</h3>
           <button
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-surface2 hover:text-fg max-md:h-10 max-md:w-10"
+            className="grid h-8 w-8 place-items-center rounded-full border border-[var(--hdr-line)] text-hdr-fg transition hover:bg-[var(--hdr-hover)] max-md:h-10 max-md:w-10"
             aria-label={t('common.close')}
           >
             <Icon name="x" className="h-4 w-4" />
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="p-6">{children}</div>
       </div>
     </div>,
     document.body,
   );
 }
 
-// A status is a coloured dot and a plain word: the colour says what kind (done / under way / problem), the text
-// stays the normal ink so it is always readable.
-const statusDots: Record<string, string> = {
-  green: 'bg-emerald-500',
-  blue: 'bg-sky-500',
-  amber: 'bg-amber-500',
-  red: 'bg-red-500',
-  slate: 'bg-slate-400',
-  purple: 'bg-violet-500',
+// A status is a solid tag, like a line code on a sign: white on a deep colour (every pair is at least 5:1). The colour
+// says what kind (done / under way / problem); the word says which.
+const statusTags: Record<string, string> = {
+  green: 'bg-emerald-700',
+  blue: 'bg-sky-700',
+  amber: 'bg-amber-700',
+  red: 'bg-red-700',
+  slate: 'bg-slate-600',
+  purple: 'bg-violet-700',
 };
 
-const statusTone: Record<string, keyof typeof statusDots> = {
+const statusTone: Record<string, keyof typeof statusTags> = {
   SCHEDULED: 'slate',
   ASSIGNED: 'blue',
   EN_ROUTE: 'amber',
@@ -200,12 +199,11 @@ const statusTone: Record<string, keyof typeof statusDots> = {
   DONE: 'green',
 };
 
-/** A status: a coloured dot and its name. Colour only ever means something (done / under way / problem). */
+/** A status tag. Colour only ever means something (done / under way / problem). */
 export function StatusPill({ status, label }: { status: string; label: string }) {
-  const dot = statusDots[statusTone[status] ?? 'slate'];
+  const tag = statusTags[statusTone[status] ?? 'slate'];
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap text-[13px] font-medium text-fg">
-      <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden />
+    <span className={`inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-[3px] text-xs font-semibold leading-5 text-white ${tag}`}>
       {label}
     </span>
   );
@@ -228,7 +226,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold leading-8 tracking-tight text-fg lg:text-[28px] lg:leading-9">{title}</h1>
+        <h1 className="text-[26px] font-extrabold leading-9 tracking-tight text-fg lg:text-[32px] lg:leading-10">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       </div>
       {action}

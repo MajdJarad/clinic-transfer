@@ -1,84 +1,93 @@
 @import 'tailwindcss';
 
-/* Fonts are bundled with the app (no external font server): Inter for Latin letters and digits, IBM Plex Sans
-   Arabic for Arabic. The browser picks per character, so Arabic text with Latin numbers reads evenly. */
-@import '@fontsource-variable/inter/wght.css';
-@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
-@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
-@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+/* Fonts are bundled with the app (no external font server): Archivo (a sturdy signage sans) for Latin letters and
+   digits, Noto Kufi Arabic (geometric, made for signs and screens) for Arabic. The browser picks per character. */
+@import '@fontsource-variable/archivo/wght.css';
+@import '@fontsource-variable/noto-kufi-arabic/wght.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * DESIGN TOKENS
+ * DESIGN TOKENS: "dispatch board"
  *
- * One calm, neutral system for both themes. Everything below is a token; screens only use these:
- *   - Colour: a cool neutral grey scale and ONE accent (teal, from the clinic's emblem). Status colours are
- *     tints, used only for meaning (done / in progress / problem), never as decoration.
- *   - Surfaces: flat, separated by 1px hairlines. Depth comes from borders first, from a very light shadow second.
- *   - Radius: 6 (chips) / 8 (controls) / 10 (rows, tiles) / 12 (cards, modals) / 14 (floating panels). Circles only
- *     for avatars, switches and the round map buttons.
- *   - Space: Tailwind's 4px grid. Page padding 16 (phone) / 24 (desktop); card padding 16-20; gaps 8 / 12 / 16.
- *   - Type: Inter + IBM Plex Sans Arabic, 14px base, three weights (400 / 500 / 600), tabular numerals in tables
- *     and figures. Page title 22, section title 15, body 14, secondary 13, caption 12.
+ * The look of a departures board, because that is what this app is: a list of who goes where, and when.
+ *   - Ink: a deep teal-black bar on top (header, dialog titles, the figures strip) that carries the one signal
+ *     colour, a taxi yellow, used ONLY for "where you are / what is live" (the current tab, the clock, the live count).
+ *   - Paper: a pale green-grey canvas under white boards with a 1px edge and a 2px ledge underneath (no blur shadows).
+ *   - Tables are timetables: a thick ink rule under the column names, tall rows, the time or name in bold.
+ *   - Statuses are solid tags (like line codes on a sign): white on a deep colour, a 6px radius.
+ *   - Buttons: the main one is solid teal; the rest are outlined in ink. Radius 12 on controls, 16 on boards, 24 on hero blocks.
+ *   - Type: Archivo + Noto Kufi Arabic, 14px base, weights 400 / 500 / 600 / 700; tabular numerals for every figure.
  *   - Contrast: every text pair below is at least WCAG AA (4.5:1); focus rings and control borders at least 3:1.
  */
 :root {
   color-scheme: light;
 
-  --bg: #eeeef1; /* the canvas around the page panel, and the sidebar */
-  --surface: #ffffff;
-  --surface2: #f5f5f7; /* hover, selected row, quiet fills */
-  --fg: #17171a;
-  --muted: #5f5f6b; /* secondary text: 5.7:1 on every surface */
-  --sidebar-fg: #3f3f48; /* tabs and other secondary-but-active text */
-  --border: #e4e4e8; /* hairline between cards, rows, sections */
-  --border-strong: #8b8b97; /* the edge of an input / checkbox: 3.5:1 */
+  --bg: #e6eeec; /* the canvas the boards sit on */
+  --surface: #ffffff; /* a board */
+  --surface2: #f1f6f5; /* hover, selected row, quiet fills */
+  --fg: #0d1f20;
+  --muted: #44595a; /* secondary text: 5.9:1 on every surface */
+  --sidebar-fg: #2c4243; /* tabs and other secondary-but-active text */
+  --border: #cfdcda; /* hairline between rows, the edge of a board */
+  --border-strong: #6f8987; /* the edge of an input / checkbox: 3.5:1 */
 
-  --accent: #0f766e;
-  --accent-hover: #115e59;
-  --accent-soft: #e7f4f2;
-  --accent-soft-fg: #0b5f58;
-  --ring: #0f766e;
+  --accent: #0b6b64;
+  --accent-hover: #08564f;
+  --accent-soft: #d5ece8;
+  --accent-soft-fg: #07524c;
+  --ring: #0b6b64;
+
+  /* The header (also dialog titles, the dashboard figures): ink, with the signal colour for "live". */
+  --hdr-bg: #0b2b2a;
+  --hdr-fg: #e4f2f0;
+  --hdr-muted: #a9c4c1;
+  --hdr-line: rgba(228, 242, 240, 0.16);
+  --hdr-hover: rgba(228, 242, 240, 0.09);
+  --signal: #ffc933;
+  --signal-fg: #0b2b2a;
 
   --logo-word: #2b2b2b;
   --logo-emblem: #01aea8;
 
   /* Status tints (background); text on them uses the matching -700/-800 colours, all >= 5:1. */
-  --tint-sage: #e8f5ee;
-  --tint-sky: #e9f0fe;
-  --tint-butter: #fdf3dc;
-  --tint-rose: #fdecec;
-  --tint-lilac: #f0ecfb;
-  --tint-peach: #fdeee2;
+  --tint-sage: #e1f1e8;
+  --tint-sky: #e0eef8;
+  --tint-butter: #fbf0cf;
+  --tint-rose: #fbe4e1;
+  --tint-lilac: #ece6fa;
+  --tint-peach: #fbe8d9;
 
-  /* Very light shadows: the border does most of the work. */
-  --sh-card: 0 1px 2px rgba(16, 16, 24, 0.04);
-  --sh-float: 0 0 0 1px var(--border), 0 8px 24px -8px rgba(16, 16, 24, 0.14);
-  --sh-sm: 0 1px 2px rgba(16, 16, 24, 0.06);
-  --sh-md: 0 2px 6px -1px rgba(16, 16, 24, 0.08);
-  --sh-lg: 0 8px 20px -6px rgba(16, 16, 24, 0.14);
-  --sh-xl: 0 16px 36px -10px rgba(16, 16, 24, 0.18);
-  --sh-2xl: 0 24px 56px -14px rgba(16, 16, 24, 0.26);
+  /* No blurred shadows: a board has a 1px edge and a 2px ledge in the border colour. */
+  --sh-card: 0 0 0 1px var(--border), 0 2px 0 0 var(--border);
+  --sh-float: 0 0 0 1px var(--border), 0 8px 24px -8px rgba(11, 43, 42, 0.18);
+  --sh-sm: 0 1px 2px rgba(11, 43, 42, 0.08);
+  --sh-md: 0 2px 6px -1px rgba(11, 43, 42, 0.1);
+  --sh-lg: 0 8px 20px -6px rgba(11, 43, 42, 0.16);
+  --sh-xl: 0 16px 36px -10px rgba(11, 43, 42, 0.2);
+  --sh-2xl: 0 24px 56px -14px rgba(11, 43, 42, 0.28);
 }
 
 .dark {
   color-scheme: dark;
 
-  --bg: #09090b;
-  --surface: #121215;
-  --surface2: #1a1a1e;
-  --fg: #ececef;
-  --muted: #9b9ba6;
-  --sidebar-fg: #c7c7cf;
-  --border: #26262c;
-  --border-strong: #6b6b78;
+  --bg: #061312;
+  --surface: #0d2120;
+  --surface2: #153130;
+  --fg: #e6f2f0;
+  --muted: #9db7b4;
+  --sidebar-fg: #c3d8d5;
+  --border: #1f3d3b;
+  --border-strong: #5f8480;
 
-  --accent: #0f766e;
-  --accent-hover: #14867d;
-  --accent-soft: rgba(45, 212, 191, 0.12);
+  --accent: #0b6b64;
+  --accent-hover: #0f827a;
+  --accent-soft: rgba(45, 212, 191, 0.13);
   --accent-soft-fg: #7ae6d6;
   --ring: #2dd4bf;
+
+  --hdr-bg: #0b2b2a;
+  --hdr-line: rgba(228, 242, 240, 0.14);
 
   --logo-word: #f9f8f2;
   --logo-emblem: #05bab5;
@@ -90,7 +99,7 @@
   --tint-lilac: rgba(139, 92, 246, 0.16);
   --tint-peach: rgba(249, 115, 22, 0.15);
 
-  --sh-card: 0 0 0 0 transparent;
+  --sh-card: 0 0 0 1px var(--border), 0 2px 0 0 var(--border);
   --sh-float: 0 0 0 1px var(--border), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
   --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
   --sh-md: 0 2px 8px -1px rgba(0, 0, 0, 0.55);
@@ -100,7 +109,7 @@
 }
 
 @theme inline {
-  --font-sans: 'Inter Variable', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --font-sans: 'Archivo Variable', 'Noto Kufi Arabic Variable', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface2: var(--surface2);
@@ -109,6 +118,11 @@
   --color-border: var(--border);
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-fg: var(--accent-soft-fg);
+  --color-hdr: var(--hdr-bg);
+  --color-hdr-fg: var(--hdr-fg);
+  --color-hdr-muted: var(--hdr-muted);
+  --color-signal: var(--signal);
+  --color-signal-fg: var(--signal-fg);
   --shadow-sm: var(--sh-sm);
   --shadow-md: var(--sh-md);
   --shadow-lg: var(--sh-lg);
@@ -117,7 +131,7 @@
 }
 
 @theme {
-  /* The one accent, the same in both themes. brand-600 carries white text at 5.5:1; brand-300 is the text
+  /* The one accent, the same in both themes. brand-600 carries white text at 6:1; brand-300 is the text
      colour on dark surfaces. "blue-*" is the same scale, so older blue classes follow the accent too. */
   --color-brand-50: #f0fdfa;
   --color-brand-100: #ccfbf1;
@@ -125,8 +139,8 @@
   --color-brand-300: #5eead4;
   --color-brand-400: #2dd4bf;
   --color-brand-500: #14a89b;
-  --color-brand-600: #0f766e;
-  --color-brand-700: #115e59;
+  --color-brand-600: #0b6b64;
+  --color-brand-700: #08564f;
   --color-brand-800: #134e4a;
   --color-brand-900: #0f3d3a;
   --color-blue-50: #f0fdfa;
@@ -135,8 +149,8 @@
   --color-blue-300: #5eead4;
   --color-blue-400: #2dd4bf;
   --color-blue-500: #14a89b;
-  --color-blue-600: #0f766e;
-  --color-blue-700: #115e59;
+  --color-blue-600: #0b6b64;
+  --color-blue-700: #08564f;
   --color-blue-800: #134e4a;
   --color-blue-900: #0f3d3a;
   --color-blue-950: #0a2927;
@@ -197,30 +211,29 @@
   --color-emerald-800: #085d3a;
   --color-emerald-900: #074d31;
 
-  /* Three weights only: regular, medium, semibold. */
+  /* Four weights: regular, medium, semibold, bold (titles and figures). */
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
-  --font-weight-bold: 600;
-  --font-weight-extrabold: 600;
-  --font-weight-black: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 800;
 
-  /* Radii: 6 chips, 8 controls, 10 rows and tiles, 12 cards and dialogs, 14 floating panels. */
+  /* Radii: 6 tags, 8 small controls, 12 controls, 16 boards, 24 hero blocks and dialogs. */
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
-  --radius-xl: 0.625rem;
-  --radius-2xl: 0.75rem;
-  --radius-3xl: 0.875rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
 }
 
-/* What the app shell takes from the window's height (a phone's tab bar / a computer's panel margin) and the page padding:
-   full-height screens (map, tracking, calendar) subtract both, so they end exactly at the bottom of the page. */
+/* Height of the top header (two rows) and the page padding: full-height screens (map, tracking, calendar) subtract them. */
 :root {
-  --nav-h: calc(3.5rem + env(safe-area-inset-bottom));
+  --nav-h: 5.75rem;
   --page-pad: 2rem;
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   :root {
-    --nav-h: calc(1rem + 2px);
+    --nav-h: 6.25rem;
     --page-pad: 3rem;
   }
 }
@@ -243,7 +256,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.65;
   background-color: var(--bg);
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
@@ -264,6 +277,10 @@ body {
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+/* On the ink bars the ring is the signal yellow (the teal one would vanish). */
+.on-ink :focus-visible {
+  outline-color: var(--signal);
 }
 /* Text fields draw their own focus ring (on the field or on the pill around it). */
 input:focus-visible,
@@ -299,7 +316,7 @@ html {
   background: transparent;
 }
 
-/* Cards: a hairline border plus the lightest shadow. */
+/* Boards: a 1px edge and a 2px ledge, no blur. */
 .shadow-card {
   box-shadow: var(--sh-card);
 }
@@ -350,19 +367,21 @@ html {
   }
 }
 
-/* Tables everywhere: compact rows, a quiet header, hairlines, figures that line up, a soft hover. */
+/* Tables everywhere are timetables: the column names over a thick ink rule, tall rows on hairlines, the first
+   cell (the time, the name) in bold, figures that line up, a soft hover. */
 table {
   font-variant-numeric: tabular-nums;
 }
 table thead th {
-  font-weight: 500;
-  color: var(--muted);
-  font-size: 0.75rem;
-  padding-block: 0.625rem;
+  font-weight: 600;
+  color: var(--fg);
+  font-size: 0.8125rem;
+  padding-block: 0.75rem;
   white-space: nowrap;
+  border-bottom: 2px solid var(--fg);
 }
 table tbody td {
-  padding-block: 0.75rem;
+  padding-block: 0.875rem;
 }
 table th,
 table td {
@@ -370,17 +389,20 @@ table td {
 }
 table th:first-child,
 table td:first-child {
-  padding-inline-start: 0.25rem;
+  padding-inline-start: 0.5rem;
 }
 table th:last-child,
 table td:last-child {
-  padding-inline-end: 0.25rem;
+  padding-inline-end: 0.5rem;
+}
+table tbody td:first-child {
+  font-weight: 600;
 }
 table tbody tr {
   transition: background-color 0.12s ease;
 }
 table tbody tr:hover {
-  background-color: color-mix(in srgb, var(--surface2) 70%, transparent);
+  background-color: var(--surface2);
 }
 
 /* Phones: a table's rows become cards (the column name before each value) instead of a squeezed, sideways-scrolling
