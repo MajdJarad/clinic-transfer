@@ -1,4 +1,4 @@
-export const DEFAULT_INTL = 'ar-EG';
+export const DEFAULT_INTL = 'ar-EG-u-nu-latn';
 
 export function startOfDay(d: Date): Date {
   const x = new Date(d);

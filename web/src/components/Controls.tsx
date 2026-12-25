@@ -32,7 +32,7 @@ export function ThemeToggle({ className = '', compact = false }: { className?: s
       aria-label={label}
       className={`grid place-items-center rounded-lg border transition ${
         compact
-          ? 'h-8 w-8 border-[var(--hdr-line)] bg-transparent text-hdr-fg hover:bg-[var(--hdr-hover)]'
+          ? 'h-9 w-9 border-border bg-surface text-muted hover:bg-surface2 hover:text-fg'
           : 'h-9 w-9 border-[var(--border-strong)] bg-surface text-fg hover:bg-surface2 max-md:h-10 max-md:w-10'
       } ${className}`}
     >
@@ -48,10 +48,10 @@ export function LanguageSelect({ className = '', compact = false }: { className?
       value={locale}
       onChange={(e) => setLocale(e.target.value as Locale)}
       aria-label={t('common.language')}
-      className={`rounded-lg border text-sm outline-none transition focus:ring-2 ${
+      className={`rounded-lg border text-[13px] text-fg outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/25 ${
         compact
-          ? 'h-8 border-[var(--hdr-line)] bg-transparent px-2 text-hdr-fg hover:bg-[var(--hdr-hover)] focus:border-signal focus:ring-signal/40 [&>option]:bg-surface [&>option]:text-fg'
-          : 'h-9 border-[var(--border-strong)] bg-surface px-2.5 text-fg hover:bg-surface2 focus:border-brand-600 focus:ring-brand-600/25 max-md:h-10'
+          ? 'h-9 border-border bg-surface px-2 hover:bg-surface2'
+          : 'h-9 border-[var(--border-strong)] bg-surface px-2.5 hover:bg-surface2 max-md:h-10'
       } ${className}`}
     >
       {LOCALES.map((l) => (

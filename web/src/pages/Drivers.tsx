@@ -62,7 +62,7 @@ export function Drivers() {
                     </td>
                     <td className="py-3">
                       <Select
-                        className="w-32 !h-8 text-[13px] max-md:!h-10"
+                        className="!w-36 !h-8 text-[13px] max-md:!h-10 max-md:!w-full"
                         aria-label={t('drivers.changeStatus')}
                         value={d.status}
                         onChange={(e) => changeStatus(d.id, e.target.value as DriverStatus)}

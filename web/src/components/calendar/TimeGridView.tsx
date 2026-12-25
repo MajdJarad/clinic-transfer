@@ -186,7 +186,7 @@ export function TimeGridView({
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-surface shadow-card">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-surface border border-border">
       <div className="flex shrink-0 border-b border-border">
         <div className="w-14 shrink-0" />
         {days.map((day) => {

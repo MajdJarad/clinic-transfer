@@ -3,6 +3,8 @@ import { api } from '../api';
 import { useI18n } from '../i18n';
 import { driverStatusKeys } from '../labels';
 import { Button, ErrorText, Field, Input, Modal, Select } from '../components/ui';
+import { Icon } from '../components/Icon';
+import { TimelineView } from '../components/calendar/TimelineView';
 import { MiniMonth } from '../components/calendar/MiniMonth';
 import { MonthView } from '../components/calendar/MonthView';
 import { TimeGridView } from '../components/calendar/TimeGridView';
@@ -127,6 +129,27 @@ export function CalendarPage() {
       .catch(() => loadTrips());
   };
 
+  /** Dragging a trip onto a driver's row: shown at once, then confirmed by the server (and put back if it refuses). */
+  const assignTo = async (trip: Trip, driverId: string | null) => {
+    const prev = trips;
+    const d = driverId ? drivers.find((x) => x.id === driverId) ?? null : null;
+    setError('');
+    setTrips((list) =>
+      list.map((x) =>
+        x.id === trip.id
+          ? { ...x, driverId, driver: d, vehicleId: d?.vehicle?.id ?? null, vehicle: d?.vehicle ?? null, status: driverId ? 'ASSIGNED' : 'SCHEDULED' }
+          : x,
+      ),
+    );
+    try {
+      const next = await api.trips.assign(trip.id, driverId);
+      setTrips((list) => list.map((x) => (x.id === next.id ? next : x)));
+    } catch (e) {
+      setTrips(prev);
+      setError(`${t('calendar.assignFailed')} ${e instanceof Error ? e.message : ''}`.trim());
+    }
+  };
+
   const changeStatus = async (trip: Trip, status: TripStatus) => {
     await api.trips.setStatus(trip.id, status);
     setDetailTrip(null);
@@ -162,7 +185,7 @@ export function CalendarPage() {
   };
 
   return (
-    <div className="flex h-[calc(100dvh-var(--nav-h)-var(--page-pad)-2.5rem)] min-h-[560px] flex-col gap-4">
+    <div className="flex h-[calc(100dvh-var(--nav-h)-var(--page-pad)-2.5rem)] min-h-[560px] min-w-0 flex-col gap-4">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="secondary" size="sm" onClick={() => setAnchor(new Date())}>
@@ -171,20 +194,20 @@ export function CalendarPage() {
         <div className="flex items-center gap-1">
           <button
             onClick={() => navigate(-1)}
-            className="grid h-9 w-9 place-items-center rounded-full text-muted transition hover:bg-surface2 hover:text-fg"
+            className="grid h-9 w-9 place-items-center rounded-lg text-muted transition hover:bg-surface2 hover:text-fg"
             aria-label={t('common.prev')}
           >
-            ›
+            <Icon name="chevron" className="h-4 w-4 ltr:rotate-180" />
           </button>
           <button
             onClick={() => navigate(1)}
-            className="grid h-9 w-9 place-items-center rounded-full text-muted transition hover:bg-surface2 hover:text-fg"
+            className="grid h-9 w-9 place-items-center rounded-lg text-muted transition hover:bg-surface2 hover:text-fg"
             aria-label={t('common.next')}
           >
-            ‹
+            <Icon name="chevron" className="h-4 w-4 rtl:rotate-180" />
           </button>
         </div>
-        <h1 className="text-lg font-bold text-fg">{title}</h1>
+        <h1 className="text-lg font-semibold text-fg">{title}</h1>
 
         <div className="relative ms-auto w-full max-w-xs sm:w-64">
           <Input
@@ -206,13 +229,14 @@ export function CalendarPage() {
           </svg>
         </div>
 
-        <div className="flex overflow-hidden rounded-lg border border-border">
+        <div className="inline-flex rounded-lg border border-border bg-surface2 p-0.5" role="group">
           {(['day', 'week', 'month'] as ViewMode[]).map((v) => (
             <button
               key={v}
               onClick={() => setView(v)}
-              className={`px-3 py-1.5 text-sm transition ${
-                view === v ? 'bg-brand-600 text-white' : 'bg-surface text-muted hover:bg-surface2'
+              aria-pressed={view === v}
+              className={`h-8 rounded-md px-3 text-[13px] transition max-md:h-10 ${
+                view === v ? 'bg-surface font-semibold text-fg shadow-[0_0_0_1px_var(--border)]' : 'font-medium text-muted hover:text-fg'
               }`}
             >
               {t(`calendar.${v}`)}
@@ -224,13 +248,15 @@ export function CalendarPage() {
         </Button>
       </div>
 
+      <ErrorText>{error}</ErrorText>
+
       <div className="flex min-h-0 flex-1 gap-4">
         {/* Sidebar */}
         <aside className="no-scrollbar hidden min-h-0 w-60 shrink-0 flex-col gap-4 overflow-y-auto lg:flex">
           <Button onClick={() => openCreate(view === 'month' ? anchor : startOfDay(anchor))} className="w-full shrink-0">
             {t('calendar.newTrip')}
           </Button>
-          <div className="shrink-0 rounded-2xl bg-surface p-4 shadow-card">
+          <div className="shrink-0 rounded-xl border border-border bg-surface p-4">
             <MiniMonth
               month={anchor}
               selected={anchor}
@@ -238,8 +264,8 @@ export function CalendarPage() {
               onChangeMonth={(delta) => setAnchor((a) => addMonths(a, delta))}
             />
           </div>
-          <div className="shrink-0 rounded-2xl bg-surface p-4 shadow-card">
-            <p className="mb-2 text-xs font-bold text-muted">{t('calendar.calendars')}</p>
+          <div className="shrink-0 rounded-xl border border-border bg-surface p-4">
+            <p className="mb-2 text-xs font-medium text-muted">{t('calendar.calendars')}</p>
             <div className="space-y-1.5">
               {drivers.map((d) => {
                 const on = !hidden.includes(d.id);
@@ -249,7 +275,7 @@ export function CalendarPage() {
                       type="checkbox"
                       checked={on}
                       onChange={() => toggleDriver(d.id)}
-                      className="h-3.5 w-3.5 accent-brand-600"
+                      className="h-3.5 w-3.5 accent-[var(--accent)]"
                     />
                     <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: colorMap[d.id] }} />
                     <span className={`truncate ${on ? 'text-fg' : 'text-muted'}`}>{d.user.name}</span>
@@ -262,7 +288,7 @@ export function CalendarPage() {
                   type="checkbox"
                   checked={showUnassigned}
                   onChange={() => setShowUnassigned((s) => !s)}
-                  className="h-3.5 w-3.5 accent-brand-600"
+                  className="h-3.5 w-3.5 accent-[var(--accent)]"
                 />
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: UNASSIGNED_COLOR }} />
                 <span className="text-fg">{t('calendar.unassigned')}</span>
@@ -274,10 +300,10 @@ export function CalendarPage() {
         </aside>
 
         {/* Main */}
-        <div className="min-h-0 flex-1">
-          <div className="h-full min-h-[520px]">
+        <div className="min-h-0 min-w-0 flex-1">
+          <div className="h-full min-h-[520px] min-w-0">
             {query && visibleTrips.length === 0 ? (
-              <div className="grid h-full place-items-center rounded-2xl bg-surface text-sm text-muted shadow-card">
+              <div className="grid h-full place-items-center rounded-2xl border border-border bg-surface text-sm text-muted">
                 {t('calendar.noResults')}
               </div>
             ) : view === 'month' ? (
@@ -291,6 +317,17 @@ export function CalendarPage() {
                 }}
                 onEventClick={setDetailTrip}
                 onSlotClick={(d) => openCreate(d)}
+              />
+            ) : view === 'day' ? (
+              <TimelineView
+                day={days[0]}
+                trips={visibleTrips}
+                drivers={drivers.filter((d) => !hidden.includes(d.id))}
+                showUnassigned={showUnassigned}
+                colorMap={colorMap}
+                onOpen={setDetailTrip}
+                onCreate={openCreate}
+                onAssign={assignTo}
               />
             ) : (
               <TimeGridView

@@ -16,9 +16,12 @@ interface AlertsValue {
   ack: (id: string) => Promise<void>;
   resolve: (id: string) => Promise<void>;
   refresh: () => void;
+  /** When the last poll succeeded (ms), and whether the last one failed: drives the live dot. */
+  lastOkAt: number | null;
+  failing: boolean;
 }
 
-const Ctx = createContext<AlertsValue>({ alerts: [], openCount: 0, ack: async () => {}, resolve: async () => {}, refresh: () => {} });
+const Ctx = createContext<AlertsValue>({ alerts: [], openCount: 0, ack: async () => {}, resolve: async () => {}, refresh: () => {}, lastOkAt: null, failing: false });
 export const useAlerts = () => useContext(Ctx);
 
 /**
@@ -33,6 +36,8 @@ export function AlertsProvider({ children }: { children: ReactNode }) {
   const first = useRef(true);
   const [muted, setMuted] = useState(false);
   const [blocked, setBlocked] = useState(false); // the browser has not yet allowed sound
+  const [lastOkAt, setLastOkAt] = useState<number | null>(null);
+  const [failing, setFailing] = useState(false);
 
   const refresh = useCallback(() => {
     api.alerts
@@ -48,8 +53,10 @@ export function AlertsProvider({ children }: { children: ReactNode }) {
         list.forEach((a) => seen.current.add(a.id));
         first.current = false;
         setAlerts(list);
+        setLastOkAt(Date.now());
+        setFailing(false);
       })
-      .catch(() => {});
+      .catch(() => setFailing(true));
   }, []);
 
   useEffect(() => {
@@ -114,8 +121,8 @@ export function AlertsProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<AlertsValue>(
-    () => ({ alerts, openCount, ack: act(api.alerts.ack), resolve: act(api.alerts.resolve), refresh }),
-    [alerts, openCount, act, refresh],
+    () => ({ alerts, openCount, ack: act(api.alerts.ack), resolve: act(api.alerts.resolve), refresh, lastOkAt, failing }),
+    [alerts, openCount, act, refresh, lastOkAt, failing],
   );
   return (
     <Ctx.Provider value={value}>
@@ -124,7 +131,7 @@ export function AlertsProvider({ children }: { children: ReactNode }) {
         <>
           {/* The whole screen pulses red (never blocks a tap). */}
           <div aria-hidden className="alarm-flash pointer-events-none fixed inset-0 z-[80]" data-testid="alarm-flash" />
-          <div className="fixed inset-x-0 bottom-6 z-[85] flex justify-center" data-testid="alarm-controls">
+          <div className="fixed inset-x-0 bottom-[calc(var(--bottom-h)+1.5rem)] z-[85] flex justify-center" data-testid="alarm-controls">
             {blocked && !muted ? (
               <button type="button" onClick={enableAudio} className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white shadow-float" data-testid="alarm-enable">
                 <Icon name="volume" inline /> اضغط هنا لتفعيل صوت الإنذار

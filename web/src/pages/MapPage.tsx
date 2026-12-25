@@ -20,6 +20,8 @@ import type { LatLng, RouteData } from '../features/map/routeNav';
 import { openStreetView, useGoogleMap, useMapLayers } from '../features/map/useGoogleMap';
 import { useRoutes } from '../features/map/useRoutes';
 import { useWaypoints, type Place } from '../features/map/useWaypoints';
+import { Icon } from '../components/Icon';
+import { MAP_BTN } from '../features/map/mapUi';
 
 const toPath = (r: RouteData): LatLng[] => r.geometry.coordinates.map((c) => ({ lat: c[1], lng: c[0] }));
 const num = (v: string | null) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
@@ -105,6 +107,7 @@ export function MapScreen({ className, trip: driverTrip, onStartTrip }: MapScree
   const [mapType, setMapType] = useState<MapTypeKey>('satellite');
   const [layers, setLayers] = useState<Record<LayerKey, boolean>>({ traffic: true, transit: false, bicycling: false });
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(true); // a computer can fold the search / directions panel away
   const [picked, setPicked] = useState<MapPick | null>(null); // a tapped point / chosen search result
   const [myPos, setMyPos] = useState<{ coord: LatLng; accuracy: number } | null>(null);
   const [fly, setFly] = useState<LatLng | null>(null);
@@ -389,7 +392,7 @@ export function MapScreen({ className, trip: driverTrip, onStartTrip }: MapScree
     <div
       className={`w-full overflow-hidden bg-slate-900 ${
         // (not "relative" while full screen: it would override "fixed")
-        isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen' : `relative rounded-2xl shadow-card ${className ?? 'h-[calc(100dvh-var(--nav-h)-var(--page-pad)-var(--chrome-extra,0px))]'}`
+        isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen' : `relative ${className ?? 'h-[calc(100dvh-var(--nav-h)-var(--page-pad)-var(--chrome-extra,0px))]'}`
       }`}
     >
       <div ref={gm.divRef} className="z-0 h-full w-full" />
@@ -401,7 +404,33 @@ export function MapScreen({ className, trip: driverTrip, onStartTrip }: MapScree
       )}
 
       {/* Search (explore) or directions */}
-      <div className="absolute inset-x-3 top-3 z-40 flex max-w-full flex-col gap-3 sm:inset-x-auto sm:start-4 sm:top-4 sm:w-96">
+      {!panelOpen && (
+        <button
+          type="button"
+          onClick={() => setPanelOpen(true)}
+          className={`${MAP_BTN} absolute start-3 top-3 z-40 sm:start-4 sm:top-4`}
+          title="إظهار البحث والاتجاهات"
+          aria-label="إظهار البحث والاتجاهات"
+          aria-expanded="false"
+          data-testid="map-panel-open"
+        >
+          <Icon name="search" className="h-5 w-5" />
+        </button>
+      )}
+      <div className={`absolute inset-x-3 top-3 z-40 flex max-w-full flex-col gap-3 sm:inset-x-auto sm:start-4 sm:top-4 sm:w-[340px] ${panelOpen ? '' : 'hidden'}`}>
+        {!driverMode && (
+          <button
+            type="button"
+            onClick={() => setPanelOpen(false)}
+            className="absolute start-full top-1 ms-2 hidden h-10 w-8 place-items-center rounded-lg border border-border bg-surface text-muted shadow-float transition hover:text-fg sm:grid"
+            title="طيّ اللوحة"
+            aria-label="طيّ اللوحة"
+            aria-expanded="true"
+            data-testid="map-panel-close"
+          >
+            <Icon name="panel" className="h-4 w-4 rtl:-scale-x-100" />
+          </button>
+        )}
         {view === 'explore' ? (
           <ExploreBar
             value={searchText}

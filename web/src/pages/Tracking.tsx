@@ -42,6 +42,7 @@ export function Tracking() {
   const [panelOpen, setPanelOpen] = useState(() => window.innerWidth >= 768);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [q, setQ] = useState(''); // search box of the drivers panel
+  const [levelFilter, setLevelFilter] = useState<Freshness | null>(null); // the counters double as filters
   const focused = useRef(false);
 
   // Ask for fresh positions every few seconds (not while the tab is hidden), and at once on return.
@@ -114,12 +115,13 @@ export function Tracking() {
     return c;
   }, [view]);
 
-  const rowBtn = 'h-9 rounded-full text-xs font-medium transition disabled:opacity-40';
+  const filtered = useMemo(() => (levelFilter ? shown.filter((d) => freshnessOf(d.ageSeconds) === levelFilter) : shown), [shown, levelFilter]);
+  const iconBtn = 'grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border bg-surface text-fg transition hover:bg-surface2 disabled:opacity-40';
 
   return (
     <div
       className={`w-full overflow-hidden bg-slate-900 ${
-        isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen' : 'relative h-[calc(100dvh-var(--nav-h)-var(--page-pad)-var(--chrome-extra,0px))] rounded-2xl shadow-card'
+        isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen' : 'relative h-[calc(100dvh-var(--nav-h)-var(--page-pad)-var(--chrome-extra,0px))]'
       }`}
       data-testid="tracking-screen"
     >
@@ -139,107 +141,110 @@ export function Tracking() {
         className="absolute inset-0 h-full w-full"
       />
 
-      {/* Start column: the summary card on top, the drivers panel under it (a bottom sheet on phones) */}
-      <div className="pointer-events-none absolute inset-x-3 bottom-3 top-3 z-20 flex flex-col gap-3 sm:inset-x-auto sm:bottom-4 sm:start-4 sm:top-4 sm:w-96">
-        <div className={`pointer-events-auto flex items-center gap-2 px-3 py-2 ${MAP_PANEL} sm:block sm:p-3.5`} data-testid="tracking-summary">
-          <div className="flex min-w-0 items-center justify-between gap-3">
-            <h1 className="truncate text-[13px] font-semibold text-fg sm:text-[15px]">{t('tracking.title')}</h1>
-            <span className={offline ? 'shrink-0 text-xs font-medium text-red-600' : 'hidden shrink-0 text-xs text-muted sm:inline'} data-testid="tracking-status">
-              {offline ? 'انقطع الاتصال… نحاول مجدداً' : loaded ? `آخر تحديث ${new Date(fetchedAt).toLocaleTimeString('en-GB')}` : 'جارٍ التحميل…'}
-            </span>
-          </div>
-          <div className="ms-auto flex shrink-0 items-center gap-1.5 sm:ms-0 sm:mt-3 sm:grid sm:grid-cols-4 sm:gap-2">
-            {(['live', 'recent', 'stale', 'none'] as Freshness[]).map((k) => (
-              <div key={k} title={LEVEL_TEXT[k]} className="flex items-center gap-1 rounded-full bg-surface2 px-2 py-0.5 sm:block sm:rounded-2xl sm:px-1 sm:py-2 sm:text-center">
-                <span className="h-2 w-2 rounded-full sm:hidden" style={{ background: FRESHNESS_COLOR[k] }} />
-                <b className="text-[13px] font-semibold text-fg sm:block sm:text-lg sm:leading-none" data-testid={`count-${k}`}>{counts[k]}</b>
-                <span className="hidden items-center justify-center gap-1 text-[11px] text-muted sm:mt-1.5 sm:flex">
-                  <span className="h-2 w-2 rounded-full" style={{ background: FRESHNESS_COLOR[k] }} />
-                  {LEVEL_TEXT[k]}
-                </span>
+      {/* One floating panel (340 px, a bottom sheet on a phone): the counters are filters, the cars are compact cards.
+          Collapsed, it is a small button. */}
+      {!panelOpen && (
+        <button
+          type="button"
+          onClick={() => setPanelOpen(true)}
+          className={`absolute start-3 top-3 z-20 inline-flex h-11 items-center gap-2 px-4 text-[13px] font-medium sm:start-4 sm:top-4 ${MAP_PANEL}`}
+          data-testid="toggle-panel"
+          aria-label={`${t('tracking.title')} (${view.length})`}
+          aria-expanded="false"
+        >
+          <Icon name="users" className="h-[18px] w-[18px] text-muted" />
+          {t('tracking.title')}
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[var(--accent)] px-1.5 text-[11px] font-semibold text-[var(--on-accent)]">{view.length}</span>
+        </button>
+      )}
+      {panelOpen && (
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 top-3 z-20 flex flex-col sm:inset-x-auto sm:bottom-4 sm:start-4 sm:top-4 sm:w-[340px]">
+          <div className={`pointer-events-auto mt-auto flex max-h-[62%] min-h-0 flex-col overflow-hidden ${MAP_PANEL} sm:mt-0 sm:max-h-none sm:flex-1`} data-testid="driver-list">
+            <div className="shrink-0 border-b border-border px-4 py-3" data-testid="tracking-summary">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h1 className="truncate text-[15px] font-semibold text-fg">{t('tracking.title')}</h1>
+                  <p className={`truncate text-xs ${offline ? 'font-medium text-[var(--st-alert-fg)]' : 'text-muted'}`} data-testid="tracking-status">
+                    {offline ? 'انقطع الاتصال… نحاول مجدداً' : loaded ? `آخر تحديث ${new Date(fetchedAt).toLocaleTimeString('en-GB')}` : 'جارٍ التحميل…'}
+                  </p>
+                </div>
+                <button type="button" onClick={() => setPanelOpen(false)} className={iconBtn} data-testid="toggle-panel" aria-label={t('common.close')} title={t('common.close')} aria-expanded="true">
+                  <Icon name="panel" className="h-4 w-4 rtl:-scale-x-100" />
+                </button>
               </div>
-            ))}
-          </div>
-        </div>
+              {/* The four counters filter the list below (click again to clear) */}
+              <div className="mt-3 grid grid-cols-4 gap-1.5" role="group" aria-label={t('tracking.title')}>
+                {(['live', 'recent', 'stale', 'none'] as Freshness[]).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setLevelFilter((f) => (f === k ? null : k))}
+                    aria-pressed={levelFilter === k}
+                    className={`rounded-lg border px-1 py-1.5 text-center transition ${levelFilter === k ? 'border-[var(--accent)] bg-accent-soft' : 'border-border bg-surface hover:bg-surface2'}`}
+                    data-testid={`filter-${k}`}
+                  >
+                    <b className="block text-base font-semibold leading-none text-fg tnum" data-testid={`count-${k}`}>
+                      {counts[k]}
+                    </b>
+                    <span className="mt-1 flex items-center justify-center gap-1 text-[11px] text-muted">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: FRESHNESS_COLOR[k] }} />
+                      <span className="truncate">{LEVEL_TEXT[k]}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
-        {/* Drivers panel */}
-        {panelOpen && (
-          <div
-            className={`pointer-events-auto mt-auto flex max-h-[42%] min-h-0 flex-col overflow-hidden ${MAP_PANEL} sm:mt-0 sm:max-h-none sm:flex-1`}
-            data-testid="driver-list"
-          >
-            <div className="shrink-0 p-3 pb-2">
-              <div className="flex h-11 items-center gap-2.5 rounded-full bg-surface2 px-4 transition focus-within:bg-surface focus-within:ring-4 focus-within:ring-[color-mix(in_srgb,var(--ring)_16%,transparent)]">
-                <Icon name="search" className="h-[18px] w-[18px] shrink-0 text-muted" />
+            <div className="shrink-0 px-3 pb-1 pt-3">
+              <div className="flex h-9 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-surface px-3 transition focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/25">
+                <Icon name="search" className="h-4 w-4 shrink-0 text-muted" />
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="ابحث عن سائق أو لوحة…"
-                  className="w-full bg-transparent text-sm text-fg placeholder-muted outline-none"
+                  aria-label="ابحث عن سائق أو لوحة"
+                  className="w-full bg-transparent text-[13px] text-fg placeholder-muted outline-none"
                   data-testid="driver-search"
                 />
                 {q && (
-                  <button type="button" onClick={() => setQ('')} aria-label="مسح" className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-muted hover:text-fg">
+                  <button type="button" onClick={() => setQ('')} aria-label="مسح" className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-muted hover:text-fg">
                     <Icon name="x" className="h-4 w-4" />
                   </button>
                 )}
               </div>
             </div>
-            <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto p-3 pt-1">
-              {shown.length === 0 ? (
-                <p className="p-4 text-center text-sm text-muted">{!loaded ? 'جارٍ التحميل…' : q ? 'لا توجد نتائج' : t('tracking.noLocations')}</p>
+
+            <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-3 pt-2">
+              {filtered.length === 0 ? (
+                <p className="p-4 text-center text-sm text-muted">{!loaded ? 'جارٍ التحميل…' : q || levelFilter ? 'لا توجد نتائج' : t('tracking.noLocations')}</p>
               ) : (
-                shown.map((d) => {
+                filtered.map((d) => {
                   const level = freshnessOf(d.ageSeconds);
                   const located = d.lat != null && d.lng != null;
                   const onMap = located && (!hideQuiet || isCurrent(d)); // is his car actually drawn?
                   const onTrip = d.activeTrip;
+                  const selected = selectedId === d.id;
                   return (
                     <div
                       key={d.id}
                       data-testid={`driver-row-${d.id}`}
                       onClick={() => onMap && (setSelectedId(d.id), setFollowId(null))}
-                      className={`cursor-pointer rounded-2xl p-3.5 transition ${selectedId === d.id ? 'bg-accent-soft ring-2 ring-brand-500/25' : 'bg-surface2/70 hover:bg-surface2'}`}
+                      className={`cursor-pointer rounded-xl border p-2.5 transition ${selected ? 'border-[var(--accent)] bg-accent-soft' : 'border-border bg-surface hover:bg-surface2'}`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <span className="rounded-lg bg-slate-900 px-2 py-1 text-[11px] font-semibold tracking-wide text-white dark:bg-white/15" data-testid={`plate-${d.id}`}>
-                            {plateLetters(d.vehicle?.plate, d.name)}
-                          </span>
-                          <span className="truncate text-sm font-medium text-fg">{d.name}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-md bg-slate-800 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-white dark:bg-white/15" data-testid={`plate-${d.id}`}>
+                          {plateLetters(d.vehicle?.plate, d.name)}
                         </span>
-                        <StatusPill status={d.status} label={t(driverStatusKeys[d.status])} />
-                      </div>
-                      <p className="mt-2 truncate text-xs text-muted">{d.vehicle ? `${d.vehicle.make} ${d.vehicle.model} • ${d.vehicle.plate}` : t('tracking.noVehicle')}</p>
-                      <p className={`mt-1.5 flex items-center gap-1.5 text-xs font-medium ${FRESHNESS_TEXT[level]}`} data-testid={`driver-age-${d.id}`}>
-                        <span className="h-2 w-2 rounded-full" style={{ background: FRESHNESS_COLOR[level] }} />
-                        {LEVEL_TEXT[level]} • {ageLabel(d.ageSeconds)}
-                        {level === 'live' && d.speedKmh != null && d.speedKmh >= 1 ? ` • ${Math.round(d.speedKmh)} كم/س` : ''}
-                      </p>
-                      {located && (
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted">
-                          {isCurrent(d) && (
-                            <span data-testid={`driver-source-${d.id}`}>
-                              <Icon name={d.source === 'traccar' ? 'signal' : 'mobile'} inline className="h-3.5 w-3.5" />{d.source === 'traccar' ? 'من جهاز التتبع' : 'من هاتف السائق (GPS)'}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13px] font-semibold text-fg">{d.name}</span>
+                          <span className={`flex items-center gap-1.5 text-xs ${FRESHNESS_TEXT[level]}`} data-testid={`driver-age-${d.id}`}>
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: FRESHNESS_COLOR[level] }} />
+                            <span className="truncate">
+                              {LEVEL_TEXT[level]} · {ageLabel(d.ageSeconds)}
+                              {level === 'live' && d.speedKmh != null && d.speedKmh >= 1 ? ` · ${Math.round(d.speedKmh)} كم/س` : ''}
                             </span>
-                          )}
-                          <span dir="ltr" data-testid={`driver-pos-${d.id}`}>
-                            {(d.lat as number).toFixed(5)}, {(d.lng as number).toFixed(5)}
-                            {d.accuracy != null ? `  ±${Math.round(d.accuracy)}m` : ''}
                           </span>
-                        </div>
-                      )}
-                      {located && !isCurrent(d) && (
-                        <p className="mt-1.5 text-xs font-medium text-muted" data-testid={`driver-stale-${d.id}`}>
-                          {hideQuiet ? 'توقف عن الإرسال — مخفي من الخريطة' : 'توقف عن الإرسال — آخر موقع معروف (رمادي على الخريطة)'}
-                        </p>
-                      )}
-                      {onTrip && (
-                        <p className="mt-2.5 truncate rounded-xl bg-surface px-3 py-2 text-xs font-medium text-fg" data-testid={`driver-trip-${d.id}`}>
-                          <Icon name={onTrip.status === 'PICKED_UP' ? 'clinic' : 'heart'} inline className="h-3.5 w-3.5" />{onTrip.status === 'PICKED_UP' ? 'إلى الوجهة' : 'إلى المريض'} • {onTrip.patientName}
-                        </p>
-                      )}
-                      <div className="mt-3 flex gap-2">
+                        </span>
                         <button
                           type="button"
                           disabled={!onMap}
@@ -248,53 +253,77 @@ export function Tracking() {
                             setSelectedId(d.id);
                             setFollowId(followId === d.id ? null : d.id);
                           }}
-                          className={`${rowBtn} flex-1 ${followId === d.id ? 'bg-brand-600 text-white shadow-md' : 'bg-surface text-fg shadow-sm hover:bg-white dark:hover:bg-slate-800'}`}
+                          className={`${iconBtn} ${followId === d.id ? '!border-transparent !bg-[var(--accent)] !text-[var(--on-accent)]' : ''}`}
+                          aria-pressed={followId === d.id}
+                          aria-label={followId === d.id ? 'يتم التتبع' : 'تتبّع'}
+                          title={followId === d.id ? 'يتم التتبع' : 'تتبّع'}
                           data-testid={`follow-${d.id}`}
                         >
-                          <Icon name="eye" inline className="h-3.5 w-3.5" />{followId === d.id ? 'يتم التتبع' : 'تتبّع'}
+                          <Icon name="eye" className="h-4 w-4" />
                         </button>
-                        {located && !isCurrent(d) && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              void api.drivers.clearLocation(d.id).then(() => setDrivers((all) => all.map((x) => (x.id === d.id ? { ...x, lat: null, lng: null, lastSeen: null, ageSeconds: null } : x))));
-                            }}
-                            className={`${rowBtn} bg-surface px-3.5 text-fg shadow-sm`}
-                            title="مسح آخر موقع معروف"
-                            data-testid={`clear-${d.id}`}
-                          >
-                            <Icon name="trash" inline className="h-3.5 w-3.5" /> مسح
-                          </button>
-                        )}
                         {d.phone && (
-                          <a href={`tel:${d.phone}`} onClick={(e) => e.stopPropagation()} aria-label="اتصال" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface text-fg shadow-sm">
+                          <a href={`tel:${d.phone}`} onClick={(e) => e.stopPropagation()} aria-label="اتصال" title="اتصال" className={iconBtn}>
                             <Icon name="phone" className="h-4 w-4" />
                           </a>
                         )}
                       </div>
+                      {onTrip && (
+                        <p className="mt-2 truncate rounded-lg bg-surface2 px-2.5 py-1.5 text-xs text-fg" data-testid={`driver-trip-${d.id}`}>
+                          <Icon name={onTrip.status === 'PICKED_UP' ? 'clinic' : 'heart'} inline className="h-3.5 w-3.5" />
+                          {onTrip.status === 'PICKED_UP' ? 'إلى الوجهة' : 'إلى المريض'} · {onTrip.patientName}
+                        </p>
+                      )}
+                      {located && !isCurrent(d) && (
+                        <p className="mt-2 text-xs text-muted" data-testid={`driver-stale-${d.id}`}>
+                          {hideQuiet ? 'توقف عن الإرسال — مخفي من الخريطة' : 'توقف عن الإرسال — آخر موقع معروف (رمادي على الخريطة)'}
+                        </p>
+                      )}
+                      {/* The details open only for the selected car, so the list stays short */}
+                      {selected && (
+                        <div className="mt-2 space-y-1 border-t border-border pt-2 text-xs text-muted">
+                          <p className="truncate">{d.vehicle ? `${d.vehicle.make} ${d.vehicle.model} · ${d.vehicle.plate}` : t('tracking.noVehicle')}</p>
+                          <div className="flex items-center justify-between gap-2">
+                            <StatusPill status={d.status} label={t(driverStatusKeys[d.status])} />
+                            {located && !isCurrent(d) && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void api.drivers.clearLocation(d.id).then(() => setDrivers((all) => all.map((x) => (x.id === d.id ? { ...x, lat: null, lng: null, lastSeen: null, ageSeconds: null } : x))));
+                                }}
+                                className="inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-medium text-fg hover:bg-surface2"
+                                title="مسح آخر موقع معروف"
+                                data-testid={`clear-${d.id}`}
+                              >
+                                <Icon name="trash" className="h-3.5 w-3.5" /> مسح
+                              </button>
+                            )}
+                          </div>
+                          {located && isCurrent(d) && (
+                            <span className="block" data-testid={`driver-source-${d.id}`}>
+                              <Icon name={d.source === 'traccar' ? 'signal' : 'mobile'} inline className="h-3.5 w-3.5" />
+                              {d.source === 'traccar' ? 'من جهاز التتبع' : 'من هاتف السائق (GPS)'}
+                            </span>
+                          )}
+                          {located && (
+                            <span className="block tnum" dir="ltr" data-testid={`driver-pos-${d.id}`}>
+                              {(d.lat as number).toFixed(5)}, {(d.lng as number).toFixed(5)}
+                              {d.accuracy != null ? `  ±${Math.round(d.accuracy)}m` : ''}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })
               )}
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Round map buttons: same size and place as on the map screen */}
-      <div className="absolute end-3 top-[4.25rem] z-20 flex flex-col items-end gap-2.5 sm:end-4 sm:top-4">
-        <button
-          type="button"
-          onClick={() => setPanelOpen((v) => !v)}
-          className={`${MAP_BTN} relative ${panelOpen ? MAP_BTN_ON : ''}`}
-          data-testid="toggle-panel"
-          title={`السائقون (${view.length})`}
-          aria-label={`السائقون (${view.length})`}
-        >
-          <Icon name="users" className="h-5 w-5" />
-          <span className="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand-600 px-1 text-[11px] font-semibold text-white ring-2 ring-surface">{view.length}</span>
-        </button>
+      <div className="absolute end-3 top-3 z-20 flex flex-col items-end gap-2.5 sm:end-4 sm:top-4">
         <button
           type="button"
           onClick={() => {
@@ -326,7 +355,7 @@ export function Tracking() {
             aria-pressed={hideQuiet}
           >
             <Icon name="clock" className="h-5 w-5" />
-            <span className="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-slate-500 px-1 text-[11px] font-semibold text-white ring-2 ring-surface">{staleCount}</span>
+            <span className="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-slate-600 px-1 text-[11px] font-semibold text-white ring-2 ring-surface">{staleCount}</span>
           </button>
         )}
         <button
@@ -339,7 +368,7 @@ export function Tracking() {
         >
           <Icon name={isFullscreen ? 'shrink' : 'expand'} className="h-5 w-5" />
         </button>
-        <div className="hidden flex-col overflow-hidden rounded-full bg-surface shadow-float sm:flex">
+        <div className="hidden flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-float sm:flex">
           <button type="button" onClick={() => mapApi.current?.zoomBy(1)} className="grid h-11 w-11 place-items-center text-fg transition hover:bg-surface2" aria-label="تكبير" title="تكبير">
             <Icon name="plus" className="h-5 w-5" />
           </button>

@@ -1,95 +1,125 @@
 @import 'tailwindcss';
 
-/* Fonts are bundled with the app (no external font server): Archivo (a sturdy signage sans) for Latin letters and
-   digits, Noto Kufi Arabic (geometric, made for signs and screens) for Arabic. The browser picks per character. */
-@import '@fontsource-variable/archivo/wght.css';
-@import '@fontsource-variable/noto-kufi-arabic/wght.css';
+/* Fonts are bundled with the app (no external font server): IBM Plex Sans Arabic for Arabic, Inter for Latin letters
+   and every number (clocks, plates, phone numbers). The browser picks per character, so they sit evenly together. */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * DESIGN TOKENS: "dispatch board"
+ * DESIGN TOKENS: "Swiss Clinical Concierge"
  *
- * The look of a departures board, because that is what this app is: a list of who goes where, and when.
- *   - Ink: a deep teal-black bar on top (header, dialog titles, the figures strip) that carries the one signal
- *     colour, a taxi yellow, used ONLY for "where you are / what is live" (the current tab, the clock, the live count).
- *   - Paper: a pale green-grey canvas under white boards with a 1px edge and a 2px ledge underneath (no blur shadows).
- *   - Tables are timetables: a thick ink rule under the column names, tall rows, the time or name in bold.
- *   - Statuses are solid tags (like line codes on a sign): white on a deep colour, a 6px radius.
- *   - Buttons: the main one is solid teal; the rest are outlined in ink. Radius 12 on controls, 16 on boards, 24 on hero blocks.
- *   - Type: Archivo + Noto Kufi Arabic, 14px base, weights 400 / 500 / 600 / 700; tabular numerals for every figure.
- *   - Contrast: every text pair below is at least WCAG AA (4.5:1); focus rings and control borders at least 3:1.
+ * Calm, exact, hospitable. Surfaces are separated by 1px hairlines, not shadows; one very light shadow exists for
+ * things that float (menus, drawers, the map panel). One accent (teal); amber is reserved for "edited by hand / look
+ * here"; status colours are small tinted badges with a dot. Radius: 12 cards and panels / 8 buttons and fields /
+ * 6 badges. Numbers are always tabular.
+ * Every text pair is at least WCAG AA (4.5:1); control edges and focus rings at least 3:1 (see --border-strong).
  */
 :root {
   color-scheme: light;
 
-  --bg: #e6eeec; /* the canvas the boards sit on */
-  --surface: #ffffff; /* a board */
-  --surface2: #f1f6f5; /* hover, selected row, quiet fills */
-  --fg: #0d1f20;
-  --muted: #44595a; /* secondary text: 5.9:1 on every surface */
-  --sidebar-fg: #2c4243; /* tabs and other secondary-but-active text */
-  --border: #cfdcda; /* hairline between rows, the edge of a board */
-  --border-strong: #6f8987; /* the edge of an input / checkbox: 3.5:1 */
+  --bg: #f8f9fa; /* page */
+  --surface: #ffffff; /* cards, panels, table body */
+  --surface2: #f1f5f9; /* table header, hover, quiet fills */
+  --fg: #0f172a;
+  --muted: #5b6b80; /* secondary text: 5.4:1 on white, 5.0:1 on --surface2 */
+  --sidebar-fg: #334155; /* secondary-but-active text (menu items) */
+  --border: #e2e8f0; /* hairline: dividers, card edges */
+  --border-strong: #7a8799; /* the edge of an input / checkbox / switch: 3.3:1 on every surface */
 
-  --accent: #0b6b64;
-  --accent-hover: #08564f;
-  --accent-soft: #d5ece8;
-  --accent-soft-fg: #07524c;
-  --ring: #0b6b64;
+  --accent: #0d6e6e; /* white text on it: 6:1 */
+  --accent-hover: #0a5959;
+  --on-accent: #ffffff;
+  --accent-soft: #e0f2f1;
+  --accent-soft-fg: #0b5f5f;
+  --ring: #0d6e6e;
 
-  /* The header (also dialog titles, the dashboard figures): ink, with the signal colour for "live". */
-  --hdr-bg: #0b2b2a;
-  --hdr-fg: #e4f2f0;
-  --hdr-muted: #a9c4c1;
-  --hdr-line: rgba(228, 242, 240, 0.16);
-  --hdr-hover: rgba(228, 242, 240, 0.09);
-  --signal: #ffc933;
-  --signal-fg: #0b2b2a;
+  /* Edited by hand / look here (champagne) */
+  --manual-fg: #b45309;
+  --manual-bg: #fef3c7;
 
-  --logo-word: #2b2b2b;
+  /* Status badges: text on tint, every pair >= 5.4:1 */
+  --st-assigned-fg: #0b5f5f;
+  --st-assigned-bg: #e0f2f1;
+  --st-assigned-dot: #0d9488;
+  --st-warn-fg: #8a4b08; /* "unassigned" and "on the way" */
+  --st-warn-bg: #fef3c7;
+  --st-warn-dot: #d97706;
+  --st-scheduled-fg: #475569;
+  --st-scheduled-bg: #e2e8f0;
+  --st-scheduled-dot: #64748b;
+  --st-done-fg: #166534;
+  --st-done-bg: #dcfce7;
+  --st-done-dot: #16a34a;
+  --st-alert-fg: #b42318;
+  --st-alert-bg: #fee4e2;
+  --st-alert-dot: #dc2626;
+
+  --topbar-bg: color-mix(in srgb, var(--surface) 82%, transparent);
+
+  --logo-word: #0f172a;
   --logo-emblem: #01aea8;
 
-  /* Status tints (background); text on them uses the matching -700/-800 colours, all >= 5:1. */
-  --tint-sage: #e1f1e8;
-  --tint-sky: #e0eef8;
-  --tint-butter: #fbf0cf;
-  --tint-rose: #fbe4e1;
-  --tint-lilac: #ece6fa;
-  --tint-peach: #fbe8d9;
+  /* Tints used by banners and notices. */
+  --tint-sage: #dcfce7;
+  --tint-sky: #e0f2fe;
+  --tint-butter: #fef3c7;
+  --tint-rose: #fee4e2;
+  --tint-lilac: #ede9fe;
+  --tint-peach: #ffedd5;
 
-  /* No blurred shadows: a board has a 1px edge and a 2px ledge in the border colour. */
-  --sh-card: 0 0 0 1px var(--border), 0 2px 0 0 var(--border);
-  --sh-float: 0 0 0 1px var(--border), 0 8px 24px -8px rgba(11, 43, 42, 0.18);
-  --sh-sm: 0 1px 2px rgba(11, 43, 42, 0.08);
-  --sh-md: 0 2px 6px -1px rgba(11, 43, 42, 0.1);
-  --sh-lg: 0 8px 20px -6px rgba(11, 43, 42, 0.16);
-  --sh-xl: 0 16px 36px -10px rgba(11, 43, 42, 0.2);
-  --sh-2xl: 0 24px 56px -14px rgba(11, 43, 42, 0.28);
+  /* Hairlines first. The only real shadow is for things that float. */
+  --sh-card: 0 0 0 1px var(--border);
+  --sh-float: 0 8px 24px -8px rgba(15, 23, 42, 0.14), 0 0 0 1px var(--border);
+  --sh-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --sh-md: 0 2px 6px -1px rgba(15, 23, 42, 0.08);
+  --sh-lg: 0 8px 20px -6px rgba(15, 23, 42, 0.14);
+  --sh-xl: 0 16px 36px -10px rgba(15, 23, 42, 0.18);
+  --sh-2xl: 0 24px 56px -14px rgba(15, 23, 42, 0.26);
 }
 
 .dark {
   color-scheme: dark;
 
-  --bg: #061312;
-  --surface: #0d2120;
-  --surface2: #153130;
-  --fg: #e6f2f0;
-  --muted: #9db7b4;
-  --sidebar-fg: #c3d8d5;
-  --border: #1f3d3b;
-  --border-strong: #5f8480;
+  --bg: #090c10;
+  --surface: #11161d;
+  --surface2: #18202a;
+  --fg: #f1f5f9;
+  --muted: #94a3b8;
+  --sidebar-fg: #cbd5e1;
+  --border: #1f2937;
+  --border-strong: #5b6b80;
 
-  --accent: #0b6b64;
-  --accent-hover: #0f827a;
-  --accent-soft: rgba(45, 212, 191, 0.13);
-  --accent-soft-fg: #7ae6d6;
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --on-accent: #04201c; /* dark text on the bright teal: 9.2:1 */
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --accent-soft-fg: #5eead4;
   --ring: #2dd4bf;
 
-  --hdr-bg: #0b2b2a;
-  --hdr-line: rgba(228, 242, 240, 0.14);
+  --manual-fg: #fbbf24;
+  --manual-bg: #451a03;
 
-  --logo-word: #f9f8f2;
+  --st-assigned-fg: #5eead4;
+  --st-assigned-bg: rgba(45, 212, 191, 0.16);
+  --st-assigned-dot: #2dd4bf;
+  --st-warn-fg: #fbbf24;
+  --st-warn-bg: rgba(251, 191, 36, 0.16);
+  --st-warn-dot: #fbbf24;
+  --st-scheduled-fg: #cbd5e1;
+  --st-scheduled-bg: rgba(148, 163, 184, 0.16);
+  --st-scheduled-dot: #94a3b8;
+  --st-done-fg: #86efac;
+  --st-done-bg: rgba(74, 222, 128, 0.16);
+  --st-done-dot: #4ade80;
+  --st-alert-fg: #fca5a5;
+  --st-alert-bg: rgba(248, 113, 113, 0.16);
+  --st-alert-dot: #f87171;
+
+  --logo-word: #f1f5f9;
   --logo-emblem: #05bab5;
 
   --tint-sage: rgba(34, 197, 94, 0.15);
@@ -99,8 +129,7 @@
   --tint-lilac: rgba(139, 92, 246, 0.16);
   --tint-peach: rgba(249, 115, 22, 0.15);
 
-  --sh-card: 0 0 0 1px var(--border), 0 2px 0 0 var(--border);
-  --sh-float: 0 0 0 1px var(--border), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+  --sh-float: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border);
   --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
   --sh-md: 0 2px 8px -1px rgba(0, 0, 0, 0.55);
   --sh-lg: 0 10px 24px -6px rgba(0, 0, 0, 0.65);
@@ -109,7 +138,7 @@
 }
 
 @theme inline {
-  --font-sans: 'Archivo Variable', 'Noto Kufi Arabic Variable', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --font-sans: 'Inter Variable', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface2: var(--surface2);
@@ -118,11 +147,8 @@
   --color-border: var(--border);
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-fg: var(--accent-soft-fg);
-  --color-hdr: var(--hdr-bg);
-  --color-hdr-fg: var(--hdr-fg);
-  --color-hdr-muted: var(--hdr-muted);
-  --color-signal: var(--signal);
-  --color-signal-fg: var(--signal-fg);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --shadow-sm: var(--sh-sm);
   --shadow-md: var(--sh-md);
   --shadow-lg: var(--sh-lg);
@@ -139,8 +165,8 @@
   --color-brand-300: #5eead4;
   --color-brand-400: #2dd4bf;
   --color-brand-500: #14a89b;
-  --color-brand-600: #0b6b64;
-  --color-brand-700: #08564f;
+  --color-brand-600: #0d6e6e;
+  --color-brand-700: #0a5959;
   --color-brand-800: #134e4a;
   --color-brand-900: #0f3d3a;
   --color-blue-50: #f0fdfa;
@@ -149,8 +175,8 @@
   --color-blue-300: #5eead4;
   --color-blue-400: #2dd4bf;
   --color-blue-500: #14a89b;
-  --color-blue-600: #0b6b64;
-  --color-blue-700: #08564f;
+  --color-blue-600: #0d6e6e;
+  --color-blue-700: #0a5959;
   --color-blue-800: #134e4a;
   --color-blue-900: #0f3d3a;
   --color-blue-950: #0a2927;
@@ -211,30 +237,38 @@
   --color-emerald-800: #085d3a;
   --color-emerald-900: #074d31;
 
-  /* Four weights: regular, medium, semibold, bold (titles and figures). */
+  /* Three weights only: regular, medium, semibold. */
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-  --font-weight-extrabold: 800;
-  --font-weight-black: 800;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
 
-  /* Radii: 6 tags, 8 small controls, 12 controls, 16 boards, 24 hero blocks and dialogs. */
+  /* Radii: 6 badges, 8 buttons and fields, 10 small panels, 12 cards and panels, 16 dialogs and the nav capsule. */
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
 }
 
-/* Height of the top header (two rows) and the page padding: full-height screens (map, tracking, calendar) subtract them. */
+/* The shell's height: --topbar-h is the top bar (set by the layout from its real height), --bottom-h the phone's bottom
+   bar. Full-height screens (map, tracking, calendar) subtract --nav-h and --page-pad, so they end exactly at the bottom. */
 :root {
-  --nav-h: 5.75rem;
+  --topbar-h: 3.25rem;
+  --bottom-h: calc(3.5rem + env(safe-area-inset-bottom));
+  --nav-h: calc(var(--topbar-h) + var(--bottom-h));
   --page-pad: 2rem;
 }
 @media (min-width: 768px) {
   :root {
-    --nav-h: 6.25rem;
     --page-pad: 3rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --topbar-h: 3.75rem;
+    --bottom-h: 0px;
   }
 }
 
@@ -256,7 +290,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.65;
+  line-height: 1.6;
   background-color: var(--bg);
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
@@ -277,10 +311,6 @@ body {
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
-}
-/* On the ink bars the ring is the signal yellow (the teal one would vanish). */
-.on-ink :focus-visible {
-  outline-color: var(--signal);
 }
 /* Text fields draw their own focus ring (on the field or on the pill around it). */
 input:focus-visible,
@@ -316,7 +346,7 @@ html {
   background: transparent;
 }
 
-/* Boards: a 1px edge and a 2px ledge, no blur. */
+/* Cards: a 1px hairline edge, no shadow. */
 .shadow-card {
   box-shadow: var(--sh-card);
 }
@@ -367,21 +397,25 @@ html {
   }
 }
 
-/* Tables everywhere are timetables: the column names over a thick ink rule, tall rows on hairlines, the first
-   cell (the time, the name) in bold, figures that line up, a soft hover. */
+/* Tables everywhere: a quiet header on a tinted band, 10px rows on hairlines, figures that line up, a soft hover. */
 table {
   font-variant-numeric: tabular-nums;
 }
 table thead th {
-  font-weight: 600;
-  color: var(--fg);
-  font-size: 0.8125rem;
-  padding-block: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 0.75rem;
+  padding-block: 0.625rem;
   white-space: nowrap;
-  border-bottom: 2px solid var(--fg);
+  background-color: var(--surface2);
+  border-bottom: 1px solid var(--border);
 }
 table tbody td {
-  padding-block: 0.875rem;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--border);
+}
+table tbody tr:last-child td {
+  border-bottom: 0;
 }
 table th,
 table td {
@@ -389,14 +423,11 @@ table td {
 }
 table th:first-child,
 table td:first-child {
-  padding-inline-start: 0.5rem;
+  padding-inline-start: 1rem;
 }
 table th:last-child,
 table td:last-child {
-  padding-inline-end: 0.5rem;
-}
-table tbody td:first-child {
-  font-weight: 600;
+  padding-inline-end: 1rem;
 }
 table tbody tr {
   transition: background-color 0.12s ease;
@@ -479,4 +510,19 @@ button,
 a,
 [role='button'] {
   touch-action: manipulation;
+}
+
+/* A drawer slides in from the left edge (short, and not at all for people who asked for less motion, see above). */
+@keyframes drawerIn {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.drawer-in {
+  animation: drawerIn 0.18s cubic-bezier(0.2, 0, 0, 1);
 }
