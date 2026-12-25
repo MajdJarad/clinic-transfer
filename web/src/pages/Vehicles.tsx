@@ -303,8 +303,8 @@ export function Vehicles() {
                         {user?.role === 'ADMIN' && (
                           <Button
                             size="sm"
-                            variant="danger"
-                            className="!px-2 text-xs"
+                            variant="secondary"
+                            className="!px-2 text-xs !text-[var(--st-alert-fg)]"
                             onClick={() => deleteVehicle(v)}
                             title="حذف السيارة"
                           >

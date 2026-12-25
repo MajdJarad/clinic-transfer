@@ -1,19 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { api } from '../api';
 import { useI18n } from '../i18n';
 import { roleKeys } from '../labels';
 import {
+  Badge,
   Button,
   Card,
+  Drawer,
   EmptyState,
   ErrorText,
   Field,
   Input,
-  Modal,
   PageHeader,
   Select,
-  StatusPill,
+  Switch,
 } from '../components/ui';
 import type { Role, UserRecord } from '../types';
 import { MessagesTab, SettingsTab } from './admin/SettingsTabs';
@@ -34,121 +35,147 @@ const emptyForm = { name: '', email: '', phone: '', password: '', role: 'DRIVER'
 
 // ─── Users Tab ────────────────────────────────────────────────────────────────
 
+type Editing = { mode: 'create' } | { mode: 'edit'; user: UserRecord } | null;
+
 function UsersTab() {
   const { t } = useI18n();
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [open, setOpen] = useState(false);
-  const [editUser, setEditUser] = useState<UserRecord | null>(null);
+  const [editing, setEditing] = useState<Editing>(null);
   const [form, setForm] = useState(emptyForm);
-  const [editForm, setEditForm] = useState({ name: '', phone: '', password: '' });
+  const [q, setQ] = useState('');
+  const [role, setRole] = useState<'' | Role>('');
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [rowError, setRowError] = useState('');
 
   const load = () => {
     setLoading(true);
     api.users.list().then(setUsers).finally(() => setLoading(false));
   };
-
   useEffect(load, []);
 
-  const create = async () => {
+  const rows = useMemo(() => {
+    const n = q.trim().toLowerCase();
+    return users.filter((u) => (!role || u.role === role) && (!n || `${u.name} ${u.email} ${u.phone ?? ''}`.toLowerCase().includes(n)));
+  }, [users, q, role]);
+
+  const openCreate = () => {
+    setForm(emptyForm);
     setError('');
-    try {
-      await api.users.create({ ...form });
-      setOpen(false);
-      setForm(emptyForm);
-      load();
-    } catch (e) { setError(e instanceof Error ? e.message : t('common.error')); }
+    setEditing({ mode: 'create' });
   };
-
-  const update = async () => {
-    if (!editUser) return;
-    setError('');
-    try {
-      const payload: Record<string, unknown> = { name: editForm.name, phone: editForm.phone };
-      if (editForm.password.length >= 6) payload.password = editForm.password;
-      await api.users.update(editUser.id, payload);
-      setEditUser(null);
-      load();
-    } catch (e) { setError(e instanceof Error ? e.message : t('common.error')); }
-  };
-
-  const toggleActive = async (u: UserRecord) => {
-    await api.users.update(u.id, { active: !u.active });
-    load();
-  };
-
-  const changeRole = async (u: UserRecord, role: Role) => {
-    await api.users.update(u.id, { role });
-    load();
-  };
-
   const openEdit = (u: UserRecord) => {
-    setEditUser(u);
-    setEditForm({ name: u.name, phone: u.phone ?? '', password: '' });
+    setForm({ name: u.name, email: u.email, phone: u.phone ?? '', password: '', role: u.role });
     setError('');
+    setEditing({ mode: 'edit', user: u });
   };
+
+  const save = async () => {
+    if (!editing) return;
+    setError('');
+    setBusy(true);
+    try {
+      if (editing.mode === 'create') {
+        await api.users.create({ ...form });
+      } else {
+        const payload: Record<string, unknown> = { name: form.name, phone: form.phone };
+        if (form.role !== editing.user.role) payload.role = form.role;
+        if (form.password.length >= 6) payload.password = form.password;
+        await api.users.update(editing.user.id, payload);
+      }
+      setEditing(null);
+      load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('common.error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // The switch moves at once and the server has the last word: if it refuses, the switch goes back and says why.
+  const toggleActive = async (u: UserRecord, next: boolean) => {
+    setRowError('');
+    setUsers((list) => list.map((x) => (x.id === u.id ? { ...x, active: next } : x)));
+    try {
+      await api.users.update(u.id, { active: next });
+    } catch (e) {
+      setUsers((list) => list.map((x) => (x.id === u.id ? { ...x, active: u.active } : x)));
+      setRowError(`${t('users.saveFailed')}: ${e instanceof Error ? e.message : ''}`);
+    }
+  };
+
+  const creating = editing?.mode === 'create';
+  const valid = creating ? !!form.name && !!form.email && form.password.length >= 6 : !!form.name && (!form.password || form.password.length >= 6);
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted">إدارة حسابات المستخدمين وتفعيلهم / تعطيلهم</p>
-        <Button onClick={() => { setOpen(true); setError(''); setForm(emptyForm); }}>
-          + حساب جديد
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[12rem] flex-1 md:max-w-sm">
+          <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('users.search')} aria-label={t('users.search')} className="ps-9" data-testid="users-search" />
+        </div>
+        <Select value={role} onChange={(e) => setRole(e.target.value as '' | Role)} aria-label={t('users.role')} className="!w-auto max-md:!w-full" data-testid="users-role">
+          <option value="">{t('users.allRoles')}</option>
+          {ROLES.map((r) => (
+            <option key={r} value={r}>
+              {t(roleKeys[r])}
+            </option>
+          ))}
+        </Select>
+        <Button onClick={openCreate} className="ms-auto" data-testid="user-new">
+          <Icon name="plus" className="h-4 w-4" />
+          {t('users.new')}
         </Button>
       </div>
 
-      <Card className="p-3 md:p-5">
-        {loading ? <EmptyState text={t('common.loading')} /> : (
+      <ErrorText>{rowError}</ErrorText>
+
+      <Card flat className="overflow-hidden">
+        {loading ? (
+          <EmptyState text={t('common.loading')} />
+        ) : rows.length === 0 ? (
+          <EmptyState text={t('users.noMatch')} />
+        ) : (
           <div className="overflow-x-auto">
-            <table className="table-cards w-full text-sm">
-              <thead className="text-xs text-muted">
-                <tr className="border-b border-border">
-                  <th className="py-2 text-start font-medium">الاسم</th>
-                  <th className="py-2 text-start font-medium">البريد</th>
-                  <th className="py-2 text-start font-medium">الهاتف</th>
-                  <th className="py-2 text-start font-medium">الدور</th>
-                  <th className="py-2 text-start font-medium">الحالة</th>
-                  <th className="py-2 text-start font-medium">إجراءات</th>
+            <table className="table-cards w-full text-sm" data-testid="users-table">
+              <thead>
+                <tr>
+                  <th>{t('users.name')}</th>
+                  <th>{t('users.email')}</th>
+                  <th>{t('users.phone')}</th>
+                  <th>{t('users.role')}</th>
+                  <th>{t('users.activeToggle')}</th>
+                  <th>
+                    <span className="sr-only">{t('users.action')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {users.map((u) => (
-                  <tr key={u.id} className="border-b border-border/60">
-                    <td className="py-3 font-medium text-fg">{u.name}</td>
-                    <td className="py-3 text-muted" dir="ltr">{u.email}</td>
-                    <td className="py-3 text-muted" dir="ltr">{u.phone ?? '—'}</td>
-                    <td className="py-3">
-                      <Select
-                        className="w-36 !h-8 text-[13px] max-md:!h-10"
-                        aria-label="الدور"
-                        value={u.role}
-                        onChange={(e) => changeRole(u, e.target.value as Role)}
-                      >
-                        {ROLES.map((r) => (
-                          <option key={r} value={r}>{t(roleKeys[r])}</option>
-                        ))}
-                      </Select>
+                {rows.map((u) => (
+                  <tr key={u.id}>
+                    <td className="font-medium text-fg">{u.name}</td>
+                    <td className="text-muted tnum" dir="ltr">
+                      {u.email}
                     </td>
-                    <td className="py-3">
-                      <StatusPill
-                        status={u.active ? 'ACTIVE' : 'OFFLINE'}
-                        label={u.active ? 'مفعّل' : 'معطّل'}
-                      />
+                    <td className="text-muted tnum" dir="ltr">
+                      {u.phone ?? '—'}
                     </td>
-                    <td className="py-3">
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="secondary" onClick={() => openEdit(u)}>
-                          تعديل
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant={u.active ? 'ghost' : 'secondary'}
-                          onClick={() => toggleActive(u)}
-                        >
-                          {u.active ? 'تعطيل' : 'تفعيل'}
-                        </Button>
-                      </div>
+                    <td>
+                      <Badge tone={u.role === 'ADMIN' ? 'assigned' : u.role === 'COORDINATOR' ? 'warn' : 'scheduled'} dot={false}>
+                        {t(roleKeys[u.role])}
+                      </Badge>
+                    </td>
+                    <td>
+                      <span className="inline-flex items-center gap-2">
+                        <Switch checked={u.active} onChange={(next) => toggleActive(u, next)} aria-label={`${t('users.activeToggle')}: ${u.name}`} data-testid={`user-active-${u.id}`} />
+                        <span className="text-xs text-muted">{u.active ? t('users.enabled') : t('users.disabled')}</span>
+                      </span>
+                    </td>
+                    <td>
+                      <Button size="sm" variant="secondary" onClick={() => openEdit(u)} data-testid={`user-edit-${u.id}`}>
+                        {t('common.edit')}
+                      </Button>
                     </td>
                   </tr>
                 ))}
@@ -158,61 +185,47 @@ function UsersTab() {
         )}
       </Card>
 
-      {/* Create Modal */}
-      <Modal open={open} title="حساب جديد" onClose={() => setOpen(false)}>
-        <div className="space-y-4">
-          <ErrorText>{error}</ErrorText>
-          <Field label="الاسم الكامل">
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          </Field>
-          <Field label="البريد الإلكتروني">
-            <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} dir="ltr" />
-          </Field>
-          <Field label="رقم الهاتف">
-            <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} dir="ltr" />
-          </Field>
-          <Field label="كلمة المرور (6 أحرف على الأقل)">
-            <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} dir="ltr" />
-          </Field>
-          <Field label="الدور الوظيفي">
-            <Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>
-              {ROLES.map((r) => <option key={r} value={r}>{t(roleKeys[r])}</option>)}
-            </Select>
-          </Field>
+      {/* One editor for both: opens from the left edge */}
+      <Drawer
+        open={!!editing}
+        title={creating ? t('users.createTitle') : t('users.editTitle')}
+        onClose={() => setEditing(null)}
+        footer={
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setOpen(false)}>{t('common.cancel')}</Button>
-            <Button onClick={create} disabled={!form.name || !form.email || form.password.length < 6}>
+            <Button variant="secondary" onClick={() => setEditing(null)}>
+              {t('common.cancel')}
+            </Button>
+            <Button onClick={save} disabled={!valid} loading={busy} data-testid="user-save">
               {t('common.save')}
             </Button>
           </div>
-        </div>
-      </Modal>
-
-      {/* Edit Modal */}
-      <Modal open={!!editUser} title={`تعديل: ${editUser?.name}`} onClose={() => setEditUser(null)}>
+        }
+      >
         <div className="space-y-4">
           <ErrorText>{error}</ErrorText>
-          <Field label="الاسم الكامل">
-            <Input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} />
+          <Field label={t('users.name')}>
+            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} data-testid="user-name" />
           </Field>
-          <Field label="رقم الهاتف">
-            <Input value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} dir="ltr" />
+          <Field label={t('users.email')}>
+            <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} dir="ltr" disabled={!creating} data-testid="user-email" />
           </Field>
-          <Field label="كلمة المرور الجديدة (اتركها فارغة إذا لم تريد تغييرها)">
-            <Input
-              type="password"
-              placeholder="اتركها فارغة لإبقاء الكلمة الحالية"
-              value={editForm.password}
-              onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
-              dir="ltr"
-            />
+          <Field label={t('users.phone')}>
+            <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} dir="ltr" />
           </Field>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setEditUser(null)}>{t('common.cancel')}</Button>
-            <Button onClick={update} disabled={!editForm.name}>{t('common.save')}</Button>
-          </div>
+          <Field label={t('users.password')} hint={creating ? undefined : t('users.passwordKeep')}>
+            <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} dir="ltr" data-testid="user-password" />
+          </Field>
+          <Field label={t('users.role')} hint={t('users.roleHint')}>
+            <Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {t(roleKeys[r])}
+                </option>
+              ))}
+            </Select>
+          </Field>
         </div>
-      </Modal>
+      </Drawer>
     </div>
   );
 }
@@ -262,13 +275,8 @@ function RolesTab() {
       </p>
       {ROLES.map((role) => {
         const info = roleDesc[role];
-        const color: Record<Role, string> = {
-          ADMIN: 'border-brand-500 bg-brand-500/5',
-          COORDINATOR: 'border-amber-400 bg-amber-400/5',
-          DRIVER: 'border-green-400 bg-green-400/5',
-        };
         return (
-          <Card key={role} className={`border-s-4 p-4 ${color[role]}`}>
+          <Card key={role} flat className="p-4">
             <div className="mb-2 flex items-center gap-2">
               <span className="text-base font-bold text-fg">{info.label}</span>
               <code className="rounded bg-surface2 px-2 py-0.5 text-xs text-muted">{role}</code>
@@ -302,15 +310,15 @@ export function Administration() {
       />
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-border pb-3">
+      <div className="flex gap-1 overflow-x-auto border-b border-border" role="tablist">
         {TABS.map((tab) => (
           <button
             key={tab.id}
+            role="tab"
+            aria-selected={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
-              activeTab === tab.id
-                ? 'bg-accent-soft text-accent-soft-fg'
-                : 'text-muted hover:bg-surface2 hover:text-fg'
+            className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm transition max-md:min-h-11 ${
+              activeTab === tab.id ? 'border-[var(--accent)] font-semibold text-fg' : 'border-transparent font-medium text-muted hover:text-fg'
             }`}
           >
             <Icon name={tab.icon} className="h-4 w-4" />
