@@ -227,7 +227,7 @@ const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 800 };
     await p.getByTestId('driver-search').fill('MPV'); await p.waitForTimeout(300);
     const filtered = await p.locator('[data-testid^=driver-row-]').count(); ok(filtered >= 1 && filtered < total, `searching a plate narrows the list (${total} → ${filtered})`);
     ok((await p.locator('[data-testid^=count-]').count()) === 4, 'the four freshness counts are shown');
-    await p.getByTestId('filter-live').click(); await p.waitForTimeout(300); const liveN = Number(await p.getByTestId('count-live').innerText()); ok((await p.locator('[data-testid^=driver-row-]').count()) === liveN, `a counter is a filter: "live" shows only its ${liveN} drivers`);
+    await p.getByTestId('driver-search').fill(''); await p.getByTestId('filter-live').click(); await p.waitForTimeout(300); const liveN = Number(await p.getByTestId('count-live').innerText()); ok((await p.locator('[data-testid^=driver-row-]').count()) === liveN, `a counter is a filter: "live" shows only its ${liveN} drivers`);
     await p.getByTestId('filter-live').click(); await p.waitForTimeout(200);
     await p.getByTestId('toggle-panel').click(); await p.waitForTimeout(300); ok((await p.getByTestId('driver-list').count()) === 0, 'the panel can be hidden');
     ok((await p.getByTestId('toggle-panel').count()) === 1, '...and comes back from a small button');

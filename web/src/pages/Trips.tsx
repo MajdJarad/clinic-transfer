@@ -158,16 +158,19 @@ export function Trips() {
         title={t('trips.title')}
         subtitle={t('trips.subtitle')}
         action={
-          <Button
-            onClick={() => {
-              setEditingTrip(null);
-              setFormOpen(true);
-            }}
-            data-testid="new-trip"
-          >
-            <Icon name="plus" className="h-4 w-4" />
-            {t('trips.newTrip')}
-          </Button>
+          <div className="flex items-center gap-3">
+            <SaveIndicator state={save} savedLabel={t('trips.saved')} savingLabel={t('trips.saving')} errorLabel={t('trips.saveError')} />
+            <Button
+              onClick={() => {
+                setEditingTrip(null);
+                setFormOpen(true);
+              }}
+              data-testid="new-trip"
+            >
+              <Icon name="plus" className="h-4 w-4" />
+              {t('trips.newTrip')}
+            </Button>
+          </div>
         }
       />
 
@@ -210,9 +213,6 @@ export function Trips() {
           className="!w-auto max-md:!w-full"
           data-testid="trips-date"
         />
-        <div className="ms-auto">
-          <SaveIndicator state={save} savedLabel={t('trips.saved')} savingLabel={t('trips.saving')} errorLabel={t('trips.saveError')} />
-        </div>
       </div>
 
       <ErrorText>{error}</ErrorText>
@@ -234,7 +234,7 @@ export function Trips() {
                   <th className="sticky top-0 z-10 bg-surface2">{t('trips.patient')}</th>
                   <th className="sticky top-0 z-10 bg-surface2">{t('trips.hotel')}</th>
                   <th className="sticky top-0 z-10 bg-surface2">{t('trips.pickup')}</th>
-                  <th className="sticky top-0 z-10 bg-surface2">{t('trips.route')}</th>
+                  <th className="sticky top-0 z-10 bg-surface2 md:max-xl:hidden">{t('trips.route')}</th>
                   <th className="sticky top-0 z-10 bg-surface2">{t('trips.driverVehicle')}</th>
                   <th className="sticky top-0 z-10 bg-surface2">{t('trips.status')}</th>
                   <th className="sticky top-0 z-10 w-10 bg-surface2">
@@ -374,6 +374,10 @@ function TripRow({
           <Icon name="building" className="h-4 w-4 shrink-0 text-muted" />
           <span className="truncate">{hotel}</span>
         </span>
+        {/* on a tablet the route column is folded in here */}
+        <span className="mt-1 hidden md:max-xl:block">
+          <RouteBadge type={tr.type} label={t(tripTypeKeys[tr.type])} />
+        </span>
       </td>
       <td>
         {editing && !closed ? (
@@ -409,7 +413,7 @@ function TripRow({
           </button>
         )}
       </td>
-      <td>
+      <td className="md:max-xl:hidden">
         <RouteBadge type={tr.type} label={t(tripTypeKeys[tr.type])} />
       </td>
       <td>
@@ -421,7 +425,7 @@ function TripRow({
               value={tr.driverId ?? ''}
               onChange={(e) => onAssign(e.target.value)}
               aria-label={`${t('trips.driverVehicle')}: ${tr.patientName}`}
-              className={`h-8 max-w-[13rem] rounded-lg border bg-surface px-2 text-[13px] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/25 max-md:h-10 max-md:max-w-none ${tr.driverId ? 'border-border text-fg hover:bg-surface2' : 'border-[var(--manual-fg)]/50 bg-[var(--manual-bg)] text-[var(--manual-fg)]'}`}
+              className={`h-8 w-full min-w-[10.5rem] max-w-[13rem] rounded-lg border bg-surface px-2 text-[13px] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/25 max-md:h-10 max-md:max-w-none ${tr.driverId ? 'border-border text-fg hover:bg-surface2' : 'border-[var(--manual-fg)]/50 bg-[var(--manual-bg)] text-[var(--manual-fg)]'}`}
               data-testid="trip-driver"
             >
               <option value="">{t('calendar.unassigned')}</option>
