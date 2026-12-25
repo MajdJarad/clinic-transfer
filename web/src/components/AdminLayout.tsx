@@ -63,6 +63,19 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   );
 }
 
+/** True on a computer-sized window (the top bar's full layout); false on a phone or tablet (compact bar + bottom bar). */
+function useDesktop() {
+  const q = '(min-width: 1024px)';
+  const [on, setOn] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const f = () => setOn(m.matches);
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+  return on;
+}
+
 const pillBase = 'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] transition';
 const pillClass = (active: boolean) =>
   `${pillBase} ${active ? 'bg-surface font-semibold text-fg shadow-[0_0_0_1px_var(--border)]' : 'font-medium text-[var(--sidebar-fg)] hover:text-fg'}`;
@@ -75,6 +88,7 @@ function LayoutInner({ children }: { children: ReactNode }) {
   const location = useLocation();
   const isAdmin = user?.role === 'ADMIN';
   const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => !i.adminOnly || isAdmin) }));
+  const desktop = useDesktop();
   const [more, setMore] = useState(false);
   const [search, setSearch] = useState(false);
   // The map and the live-tracking screens run edge to edge under the top bar.
@@ -132,7 +146,8 @@ function LayoutInner({ children }: { children: ReactNode }) {
         data-testid="topnav"
       >
         {/* Computer */}
-        <div className="mx-auto hidden h-[60px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 lg:grid">
+        {desktop && (
+        <div className="mx-auto grid h-[60px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="shrink-0" dir="ltr">
               <Logo className="h-6 w-auto" />
@@ -216,9 +231,11 @@ function LayoutInner({ children }: { children: ReactNode }) {
             </Menu>
           </div>
         </div>
+        )}
 
         {/* Phone and tablet */}
-        <div className="flex h-[52px] items-center gap-2 px-4 lg:hidden">
+        {!desktop && (
+        <div className="flex h-[52px] items-center gap-2 px-4">
           <div className="shrink-0" dir="ltr">
             <Logo className="h-6 w-auto" />
           </div>
@@ -236,6 +253,7 @@ function LayoutInner({ children }: { children: ReactNode }) {
             <AlertsBell />
           </div>
         </div>
+        )}
       </header>
 
       <AlertsBanner />
@@ -249,8 +267,9 @@ function LayoutInner({ children }: { children: ReactNode }) {
       </main>
 
       {/* Phone and tablet: the bottom bar */}
+      {!desktop && (
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-[var(--topbar-bg)] pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-[var(--topbar-bg)] pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
         aria-label={clinicName || t('common.app')}
         data-testid="tabbar"
       >
@@ -278,6 +297,7 @@ function LayoutInner({ children }: { children: ReactNode }) {
           <span>{t('nav.more')}</span>
         </button>
       </nav>
+      )}
 
       <MoreSheet open={more} onClose={() => setMore(false)} groups={groups} onLogout={logout} />
       <CommandPalette open={search} onClose={closeSearch} pages={pages} />
