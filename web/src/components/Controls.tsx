@@ -19,7 +19,8 @@ function MoonIcon() {
   );
 }
 
-export function ThemeToggle({ className = '' }: { className?: string }) {
+/** `compact`: the small outlined form used inside the top bar; otherwise the round floating button. */
+export function ThemeToggle({ className = '', compact = false }: { className?: string; compact?: boolean }) {
   const { theme, toggle } = useTheme();
   const { t } = useI18n();
   const label = theme === 'dark' ? t('common.light') : t('common.dark');
@@ -29,21 +30,25 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       onClick={toggle}
       title={label}
       aria-label={label}
-      className={`grid h-10 w-10 place-items-center rounded-full bg-surface text-muted shadow-md transition hover:text-fg active:scale-95 ${className}`}
+      className={`grid place-items-center text-muted transition hover:text-fg active:scale-95 ${
+        compact ? 'h-8 w-8 rounded-lg border border-border hover:bg-surface2' : 'h-10 w-10 rounded-full bg-surface shadow-md'
+      } ${className}`}
     >
       {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
     </button>
   );
 }
 
-export function LanguageSelect({ className = '' }: { className?: string }) {
+export function LanguageSelect({ className = '', compact = false }: { className?: string; compact?: boolean }) {
   const { locale, setLocale, t } = useI18n();
   return (
     <select
       value={locale}
       onChange={(e) => setLocale(e.target.value as Locale)}
       aria-label={t('common.language')}
-      className={`h-10 rounded-full bg-surface px-3 text-sm text-fg shadow-md outline-none focus:ring-4 focus:ring-[color-mix(in_srgb,var(--ring)_16%,transparent)] ${className}`}
+      className={`bg-surface text-sm text-fg outline-none focus:ring-4 focus:ring-[color-mix(in_srgb,var(--ring)_16%,transparent)] ${
+        compact ? 'h-8 rounded-lg border border-border px-2' : 'h-10 rounded-full px-3 shadow-md'
+      } ${className}`}
     >
       {LOCALES.map((l) => (
         <option key={l.code} value={l.code}>
