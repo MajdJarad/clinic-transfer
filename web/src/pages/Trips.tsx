@@ -126,7 +126,7 @@ export function Trips() {
         </Button>
       </Card>
 
-      <Card className="p-4">
+      <Card className="p-3 md:p-5">
         {loading ? (
           <EmptyState text={t('common.loading')} />
         ) : trips.length === 0 ? (

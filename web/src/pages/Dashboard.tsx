@@ -8,13 +8,13 @@ import { tripStatusKeys, tripTypeKeys } from '../labels';
 import type { DashboardSummary, TrackingDriver, Trip } from '../types';
 import { WhatsAppModal } from '../components/WhatsAppModal';
 
-/** One figure of the strip: a quiet label, the number (tabular, so they line up), a one-line note. */
-function Stat({ label, value, sub }: { label: string; value: number; sub: string }) {
+/** One figure of the strip: a quiet label, the number big and tabular, a one-line note. `live` lights it in signal yellow. */
+function Stat({ label, value, sub, live }: { label: string; value: number; sub: string; live?: boolean }) {
   return (
-    <div className="bg-surface p-4 md:p-5">
-      <p className="text-[13px] text-muted">{label}</p>
-      <p className="tnum mt-1.5 text-[28px] font-semibold leading-9 tracking-tight text-fg">{value}</p>
-      <p className="mt-0.5 text-xs text-muted">{sub}</p>
+    <div className="min-w-0 px-5 py-5 md:px-7 md:py-6">
+      <p className="truncate text-[13px] font-medium text-hdr-muted">{label}</p>
+      <p className={`tnum mt-1.5 text-[44px] font-extrabold leading-none tracking-tight md:text-[52px] ${live ? 'text-signal' : 'text-hdr-fg'}`}>{value}</p>
+      <p className="mt-2 truncate text-xs text-hdr-muted">{sub}</p>
     </div>
   );
 }
@@ -54,11 +54,16 @@ export function Dashboard() {
     [drivers],
   );
 
+  const inService = (summary?.vehicles.total ?? 0) - (summary?.vehicles.inMaintenance ?? 0);
   return (
     <div className="space-y-6">
       <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} />
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-card lg:grid-cols-4" data-testid="stats">
+      {/* The figures: one ink strip, the day's trips lit in signal yellow. */}
+      <div
+        className="on-ink grid grid-cols-2 overflow-hidden rounded-3xl bg-hdr [--logo-word:#fff] max-md:[&>*:nth-child(n+3)]:border-t max-md:[&>*:nth-child(even)]:border-s xl:grid-cols-4 xl:[&>*+*]:border-s [&>*]:border-[var(--hdr-line)]"
+        data-testid="stats"
+      >
         <Stat
           label={t('dashboard.availableDrivers')}
           value={summary?.drivers.available ?? 0}
@@ -68,10 +73,11 @@ export function Dashboard() {
           label={t('dashboard.todayTrips')}
           value={summary?.trips.today ?? 0}
           sub={t('dashboard.activeTrips', { count: summary?.trips.active ?? 0 })}
+          live
         />
         <Stat
           label={t('dashboard.vehiclesInService')}
-          value={(summary?.vehicles.total ?? 0) - (summary?.vehicles.inMaintenance ?? 0)}
+          value={inService}
           sub={t('dashboard.inMaintenance', { count: summary?.vehicles.inMaintenance ?? 0 })}
         />
         <Stat
@@ -81,64 +87,49 @@ export function Dashboard() {
         />
       </div>
 
-      <Card className="p-4">
-        <SectionTitle>{t('dashboard.liveTracking')}</SectionTitle>
-        <MapView
-          points={points}
-          height={340}
-          center={mapConfig.defaultCenter}
-          zoom={mapConfig.defaultZoom}
-        />
-        {points.length === 0 && <p className="mt-2 text-center text-xs text-muted">{t('dashboard.noLocations')}</p>}
-      </Card>
-
-      <Card className="p-4">
-        <SectionTitle>{t('dashboard.todayTripsList')}</SectionTitle>
-        {loading ? (
-          <EmptyState text={t('common.loading')} />
-        ) : trips.length === 0 ? (
-          <EmptyState text={t('dashboard.noTripsToday')} />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="table-cards w-full text-start text-sm">
-              <thead className="text-xs text-muted">
-                <tr className="border-b border-border">
-                  <th className="py-2 text-start font-medium">{t('dashboard.time')}</th>
-                  <th className="py-2 text-start font-medium">{t('dashboard.patient')}</th>
-                  <th className="py-2 text-start font-medium">{t('dashboard.route')}</th>
-                  <th className="py-2 text-start font-medium">{t('dashboard.driver')}</th>
-                  <th className="py-2 text-start font-medium">{t('dashboard.status')}</th>
-                  <th className="py-2 text-start font-medium">{t('dashboard.action')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {trips.map((tr) => (
-                  <tr key={tr.id} className="border-b border-border/60">
-                    <td className="py-2 font-medium text-fg">
-                      {new Date(tr.scheduledAt).toLocaleTimeString(intl, { hour: '2-digit', minute: '2-digit' })}
-                    </td>
-                    <td className="py-2 text-fg">{tr.patientName}</td>
-                    <td className="py-2 text-muted">{t(tripTypeKeys[tr.type])}</td>
-                    <td className="py-2 text-muted">{tr.driver?.user.name ?? '—'}</td>
-                    <td className="py-2">
-                      <StatusPill status={tr.status} label={t(tripStatusKeys[tr.status])} />
-                    </td>
-                    <td className="py-2">
-                      {tr.driver && tr.vehicle ? (
-                        <Button size="sm" variant="secondary" onClick={() => setWaTrip(tr)}>
-                          {t('dashboard.notifyWa')}
-                        </Button>
-                      ) : (
-                        <span className="text-xs text-muted">{t('calendar.unassigned')}</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        {/* The departures board: time first, then who, then the status. */}
+        <Card className="overflow-hidden">
+          <div className="border-b-2 border-fg px-5 pb-3 pt-4">
+            <h2 className="text-base font-bold text-fg">{t('dashboard.todayTripsList')}</h2>
           </div>
-        )}
-      </Card>
+          {loading ? (
+            <EmptyState text={t('common.loading')} />
+          ) : trips.length === 0 ? (
+            <EmptyState text={t('dashboard.noTripsToday')} />
+          ) : (
+            <ul className="divide-y divide-border" data-testid="today-trips">
+              {trips.map((tr) => (
+                <li key={tr.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 transition hover:bg-surface2">
+                  <span className="tnum grid h-11 w-[5.5rem] shrink-0 place-items-center rounded-xl bg-hdr text-[15px] font-extrabold text-hdr-fg">
+                    {new Date(tr.scheduledAt).toLocaleTimeString(intl, { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                  <div className="min-w-0 flex-1 basis-36">
+                    <p className="truncate text-[15px] font-bold text-fg">{tr.patientName}</p>
+                    <p className="truncate text-[13px] text-muted">
+                      {t(tripTypeKeys[tr.type])} · {tr.driver?.user.name ?? '—'}
+                    </p>
+                  </div>
+                  <StatusPill status={tr.status} label={t(tripStatusKeys[tr.status])} />
+                  {tr.driver && tr.vehicle ? (
+                    <Button size="sm" variant="secondary" onClick={() => setWaTrip(tr)}>
+                      {t('dashboard.notifyWa')}
+                    </Button>
+                  ) : (
+                    <span className="text-xs text-muted">{t('calendar.unassigned')}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card className="p-5">
+          <SectionTitle>{t('dashboard.liveTracking')}</SectionTitle>
+          <MapView points={points} height={380} center={mapConfig.defaultCenter} zoom={mapConfig.defaultZoom} />
+          {points.length === 0 && <p className="mt-3 text-center text-xs text-muted">{t('dashboard.noLocations')}</p>}
+        </Card>
+      </div>
 
       <WhatsAppModal trip={waTrip} onClose={() => setWaTrip(null)} />
     </div>

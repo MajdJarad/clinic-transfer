@@ -236,19 +236,19 @@ export function DriverApp() {
   return (
     <div className={activeTab === 'navigation' ? 'h-[100dvh] overflow-hidden' : 'min-h-screen pb-20 md:pb-10'}>
       {/* ─── Driver Top Header ─── */}
-      <header ref={headerRef} className="sticky top-0 z-30 border-b border-border bg-surface pb-2.5">
+      <header ref={headerRef} className="on-ink sticky top-0 z-30 bg-hdr pb-2.5 text-hdr-fg [--logo-emblem:#4fd8cd] [--logo-word:#ffffff]">
         {/* Brand: the horizontal logo */}
         {/* On a phone the clinic name / theme bar is only on the home tab: the map and the other tabs keep the room. */}
         <div className={`px-4 pt-3 ${activeTab === 'calendar' ? '' : 'max-md:hidden'}`} dir="ltr">
           <Logo className="h-7 w-auto" />
         </div>
         <div className="flex items-center gap-3 px-4 pt-2.5">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft text-[15px] font-semibold text-accent-soft-fg">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-signal text-[15px] font-bold text-signal-fg">
             {user?.name?.charAt(0) ?? '؟'}
           </div>
           <div className="min-w-0 flex-1 leading-tight">
-            <h1 className="truncate text-sm font-semibold text-fg">{user?.name}</h1>
-            <p className="mt-0.5 truncate text-xs text-muted">
+            <h1 className="truncate text-sm font-bold text-hdr-fg">{user?.name}</h1>
+            <p className="mt-0.5 truncate text-xs text-hdr-muted">
               {driver?.vehicle ? `${driver.vehicle.make} ${driver.vehicle.model} • ${driver.vehicle.plate}` : 'بدون سيارة مسندة'}
             </p>
           </div>
@@ -273,28 +273,23 @@ export function DriverApp() {
         <div className={`mt-2.5 flex items-center justify-between gap-2 px-4 ${activeTab === 'calendar' ? '' : 'max-md:hidden'}`}>
           {/* Read-only status (set by the admin / coordinator) */}
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
-              driver?.status === 'ON_TRIP'
-                ? 'bg-[var(--tint-butter)] text-amber-700 dark:text-amber-300'
-                : driver?.status === 'OFFLINE'
-                  ? 'bg-surface2 text-muted'
-                  : 'bg-[var(--tint-sage)] text-emerald-700 dark:text-emerald-300'
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold text-white ${
+              driver?.status === 'ON_TRIP' ? 'bg-amber-700' : driver?.status === 'OFFLINE' ? 'bg-slate-600' : 'bg-emerald-700'
             }`}
             title="الحالة محددة من قبل الإدارة والمنسق"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
             {driver?.status ? t(driverStatusKeys[driver.status]) : 'متاح'}
           </span>
           <div className="flex items-center gap-1.5">
-            <ThemeToggle className="!h-8 !w-8" />
-            <button onClick={logout} className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-surface2 hover:text-fg">
+            <ThemeToggle compact />
+            <button onClick={logout} className="rounded-lg border border-[var(--hdr-line)] px-3 py-1.5 text-xs font-medium text-hdr-fg transition hover:bg-[var(--hdr-hover)]">
               خروج
             </button>
           </div>
         </div>
 
         {/* ─── Tabs (desktop; on a phone the bottom bar does this) ─── */}
-        <div className="mx-4 mt-2.5 hidden gap-0.5 rounded-lg bg-surface2 p-0.5 md:flex">
+        <div className="mx-4 mt-2.5 hidden gap-1 md:flex">
           {[
             { id: 'calendar', label: 'التقويم', icon: 'calendar' },
             { id: 'navigation', label: 'الملاحة', icon: 'compass' },
@@ -303,8 +298,8 @@ export function DriverApp() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as DriverTab)}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-[13px] font-medium transition ${
-                activeTab === tab.id ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg'
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-[13px] transition ${
+                activeTab === tab.id ? 'bg-signal font-bold text-signal-fg' : 'font-medium text-hdr-muted hover:bg-[var(--hdr-hover)] hover:text-hdr-fg'
               }`}
             >
               <Icon name={tab.icon} className="h-4 w-4" />
@@ -401,7 +396,7 @@ export function DriverApp() {
                     key={tr.id}
                     type="button"
                     onClick={() => setCalDetailTrip(tr)}
-                    className="shrink-0 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-start shadow-card transition active:translate-y-px"
+                    className="shrink-0 rounded-2xl bg-surface px-3.5 py-2.5 text-start shadow-card transition active:translate-y-px"
                     data-testid={`day-trip-${tr.id}`}
                   >
                     <span className="block text-xs font-semibold text-fg">
@@ -418,7 +413,7 @@ export function DriverApp() {
               <button
                 type="button"
                 onClick={() => setCalAnchor(new Date(nearestTrip.scheduledAt))}
-                className="w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-start text-xs font-medium text-muted shadow-card transition active:translate-y-px"
+                className="w-full rounded-2xl bg-surface px-3.5 py-3 text-start text-xs font-medium text-muted shadow-card transition active:translate-y-px"
                 data-testid="driver-nearest-trip"
               >
                 لا توجد رحلات في هذا اليوم — اضغط للانتقال إلى أقرب رحلة ({new Date(nearestTrip.scheduledAt).toLocaleDateString(intl, { day: 'numeric', month: 'long' })}، {new Date(nearestTrip.scheduledAt).toLocaleTimeString(intl, { hour: '2-digit', minute: '2-digit' })})
@@ -426,7 +421,7 @@ export function DriverApp() {
             )}
 
             {/* Calendar Main Grid Container */}
-            <div className="h-[calc(100vh-14rem)] min-h-[500px] rounded-2xl border border-border bg-surface overflow-hidden shadow-card">
+            <div className="h-[calc(100vh-14rem)] min-h-[500px] rounded-2xl bg-surface overflow-hidden shadow-card">
               {calView === 'month' ? (
                 <MonthView
                   month={calAnchor}
@@ -566,7 +561,7 @@ export function DriverApp() {
 
       {/* ─── Bottom Navigation Bar (Mobile Friendly) ─── */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="on-ink fixed inset-x-0 bottom-0 z-40 flex bg-hdr pb-[env(safe-area-inset-bottom)] md:hidden"
         data-testid="driver-dock"
       >
         {[
@@ -579,7 +574,7 @@ export function DriverApp() {
             onClick={() => setActiveTab(tab.id as DriverTab)}
             aria-current={activeTab === tab.id ? 'page' : undefined}
             className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition ${
-              activeTab === tab.id ? 'text-brand-600 dark:text-brand-300' : 'text-muted'
+              activeTab === tab.id ? 'font-bold text-signal' : 'text-hdr-muted'
             }`}
           >
             <Icon name={tab.icon} className="h-[22px] w-[22px]" />

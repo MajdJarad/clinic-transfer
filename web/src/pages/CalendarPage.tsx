@@ -227,10 +227,10 @@ export function CalendarPage() {
       <div className="flex min-h-0 flex-1 gap-4">
         {/* Sidebar */}
         <aside className="no-scrollbar hidden min-h-0 w-60 shrink-0 flex-col gap-4 overflow-y-auto lg:flex">
-          <Button onClick={() => openCreate(view === 'month' ? anchor : startOfDay(anchor))} className="w-full">
+          <Button onClick={() => openCreate(view === 'month' ? anchor : startOfDay(anchor))} className="w-full shrink-0">
             {t('calendar.newTrip')}
           </Button>
-          <div className="rounded-2xl border border-border bg-surface p-4 shadow-card">
+          <div className="shrink-0 rounded-2xl bg-surface p-4 shadow-card">
             <MiniMonth
               month={anchor}
               selected={anchor}
@@ -238,7 +238,7 @@ export function CalendarPage() {
               onChangeMonth={(delta) => setAnchor((a) => addMonths(a, delta))}
             />
           </div>
-          <div className="rounded-2xl border border-border bg-surface p-4 shadow-card">
+          <div className="shrink-0 rounded-2xl bg-surface p-4 shadow-card">
             <p className="mb-2 text-xs font-bold text-muted">{t('calendar.calendars')}</p>
             <div className="space-y-1.5">
               {drivers.map((d) => {
@@ -277,7 +277,7 @@ export function CalendarPage() {
         <div className="min-h-0 flex-1">
           <div className="h-full min-h-[520px]">
             {query && visibleTrips.length === 0 ? (
-              <div className="grid h-full place-items-center rounded-2xl border border-border bg-surface text-sm text-muted shadow-card">
+              <div className="grid h-full place-items-center rounded-2xl bg-surface text-sm text-muted shadow-card">
                 {t('calendar.noResults')}
               </div>
             ) : view === 'month' ? (
