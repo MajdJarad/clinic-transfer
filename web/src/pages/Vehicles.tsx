@@ -194,7 +194,7 @@ export function Vehicles() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="ابحث برقم اللوحة، الموديل، اللون، أو اسم السائق..."
-              className="w-full rounded-full bg-surface2 ps-9 pe-3 py-2 text-xs text-fg placeholder-muted focus:outline-none focus:border-brand-500"
+              className="w-full rounded-lg border border-[var(--border-strong)] bg-surface ps-9 pe-3 py-2 text-sm text-fg placeholder-muted outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25"
             />
             {search && (
               <button
@@ -238,7 +238,7 @@ export function Vehicles() {
           <EmptyState text="لا توجد سيارات مطابقة لبحثك" />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-start text-sm">
+            <table className="table-cards w-full text-start text-sm">
               <thead className="text-xs text-muted">
                 <tr className="border-b border-border">
                   <th className="py-2.5 text-start font-medium">السيارة والموديل</th>
@@ -255,7 +255,7 @@ export function Vehicles() {
                   <tr key={v.id} className="border-b border-border/60 hover:bg-surface2/30 transition">
                     <td className="py-3 font-semibold text-fg">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 font-bold text-xs">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-fg font-semibold text-xs">
                           <Icon name="car" className="h-5 w-5" />
                         </span>
                         <span>{v.make} {v.model}</span>

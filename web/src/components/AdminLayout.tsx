@@ -5,6 +5,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { useClinicName } from '../config';
 import { useI18n } from '../i18n';
+import { watchTables } from '../lib/tableLabels';
 import { LanguageSelect, ThemeToggle } from './Controls';
 import { AlertsBanner } from '../features/alerts/AlertsBanner';
 import { AlertsProvider, useAlerts } from '../features/alerts/AlertsProvider';
@@ -66,6 +67,7 @@ function Clock() {
 function LayoutInner({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const { t } = useI18n();
+  useEffect(() => watchTables(), []); // tables become cards on a phone
   const clinicName = useClinicName(); // the admin's clinic name: shown in the header and as the browser tab title
   const location = useLocation();
   const items = NAV.filter((n) => !n.adminOnly || user?.role === 'ADMIN');

@@ -234,16 +234,16 @@ export function DriverApp() {
   };
 
   return (
-    <div className={activeTab === 'navigation' ? 'h-[100dvh] overflow-hidden' : 'min-h-screen pb-28 md:pb-10'}>
+    <div className={activeTab === 'navigation' ? 'h-[100dvh] overflow-hidden' : 'min-h-screen pb-20 md:pb-10'}>
       {/* ─── Driver Top Header ─── */}
-      <header ref={headerRef} className="sticky top-0 z-30 bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] pb-2 backdrop-blur-xl">
+      <header ref={headerRef} className="sticky top-0 z-30 border-b border-border bg-surface pb-2.5">
         {/* Brand: the horizontal logo */}
         {/* On a phone the clinic name / theme bar is only on the home tab: the map and the other tabs keep the room. */}
         <div className={`px-4 pt-3 ${activeTab === 'calendar' ? '' : 'max-md:hidden'}`} dir="ltr">
           <Logo className="h-7 w-auto" />
         </div>
         <div className="flex items-center gap-3 px-4 pt-2.5">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface text-base font-semibold text-accent-soft-fg shadow-md">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft text-[15px] font-semibold text-accent-soft-fg">
             {user?.name?.charAt(0) ?? '؟'}
           </div>
           <div className="min-w-0 flex-1 leading-tight">
@@ -287,14 +287,14 @@ export function DriverApp() {
           </span>
           <div className="flex items-center gap-1.5">
             <ThemeToggle className="!h-8 !w-8" />
-            <button onClick={logout} className="rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium text-muted shadow-md transition hover:text-fg">
+            <button onClick={logout} className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-surface2 hover:text-fg">
               خروج
             </button>
           </div>
         </div>
 
         {/* ─── Tabs (desktop; on a phone the bottom bar does this) ─── */}
-        <div className="mx-4 mt-2.5 hidden gap-1 rounded-full bg-surface p-1 shadow-md md:flex">
+        <div className="mx-4 mt-2.5 hidden gap-0.5 rounded-lg bg-surface2 p-0.5 md:flex">
           {[
             { id: 'calendar', label: 'التقويم', icon: 'calendar' },
             { id: 'navigation', label: 'الملاحة', icon: 'compass' },
@@ -303,8 +303,8 @@ export function DriverApp() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as DriverTab)}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-medium transition ${
-                activeTab === tab.id ? 'bg-brand-600 text-white shadow-md' : 'text-muted hover:text-fg'
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-[13px] font-medium transition ${
+                activeTab === tab.id ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg'
               }`}
             >
               <Icon name={tab.icon} className="h-4 w-4" />
@@ -317,16 +317,16 @@ export function DriverApp() {
       {/* The account must be linked to a driver in the database, and its trips/position must reach the server:
           say plainly when it is not, instead of showing an empty, silent app. */}
       {!driverId && (
-        <div className="m-3 rounded-3xl bg-[var(--tint-rose)] p-4 text-xs font-medium text-red-700 dark:text-red-300" data-testid="driver-unlinked">
+        <div className="m-3 rounded-xl bg-[var(--tint-rose)] p-4 text-xs font-medium text-red-700 dark:text-red-300" data-testid="driver-unlinked">
           <Icon name="alert" inline /> هذا الحساب غير مرتبط بملف سائق في قاعدة البيانات، فلن تصلك رحلات ولن يظهر موقعك. اطلب من المسؤول ربطه بسائق، أو سجّل الدخول بحساب سائق آخر.
         </div>
       )}
       {driverId && (loadError || share.state === 'error') && (
-        <div className="m-3 flex items-center justify-between gap-3 rounded-3xl bg-[var(--tint-butter)] p-4 text-xs font-medium text-amber-800 dark:text-amber-200" data-testid="driver-sync-error">
+        <div className="m-3 flex items-center justify-between gap-3 rounded-xl bg-[var(--tint-butter)] p-4 text-xs font-medium text-amber-800 dark:text-amber-200" data-testid="driver-sync-error">
           <span>
             <Icon name="alert" inline /> {loadError ? 'تعذّر تحميل رحلاتك من الخادم' : 'تعذّر إرسال موقعك للمنسق'}. تأكد من الاتصال بالإنترنت؛ وإن استمر ذلك سجّل الخروج ثم الدخول من جديد.
           </span>
-          <button type="button" onClick={loadDriver} className="shrink-0 rounded-full bg-amber-600 px-4 py-1.5 text-white shadow-md" data-testid="driver-sync-retry">
+          <button type="button" onClick={loadDriver} className="shrink-0 rounded-lg bg-amber-700 px-3.5 py-1.5 text-white shadow-sm" data-testid="driver-sync-retry">
             إعادة المحاولة
           </button>
         </div>
@@ -401,10 +401,10 @@ export function DriverApp() {
                     key={tr.id}
                     type="button"
                     onClick={() => setCalDetailTrip(tr)}
-                    className="shrink-0 rounded-2xl bg-surface px-4 py-2.5 text-start shadow-card transition active:scale-[0.98]"
+                    className="shrink-0 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-start shadow-card transition active:translate-y-px"
                     data-testid={`day-trip-${tr.id}`}
                   >
-                    <span className="block text-xs font-black text-fg">
+                    <span className="block text-xs font-semibold text-fg">
                       <Icon name="clock" inline /> {new Date(tr.scheduledAt).toLocaleTimeString(intl, { hour: '2-digit', minute: '2-digit' })} • {tr.patientName}
                     </span>
                     <span className="block max-w-[15rem] truncate text-[11px] text-muted">
@@ -418,7 +418,7 @@ export function DriverApp() {
               <button
                 type="button"
                 onClick={() => setCalAnchor(new Date(nearestTrip.scheduledAt))}
-                className="w-full rounded-2xl bg-surface px-4 py-3 text-start text-xs font-medium text-muted shadow-card transition active:scale-[0.99]"
+                className="w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-start text-xs font-medium text-muted shadow-card transition active:translate-y-px"
                 data-testid="driver-nearest-trip"
               >
                 لا توجد رحلات في هذا اليوم — اضغط للانتقال إلى أقرب رحلة ({new Date(nearestTrip.scheduledAt).toLocaleDateString(intl, { day: 'numeric', month: 'long' })}، {new Date(nearestTrip.scheduledAt).toLocaleTimeString(intl, { hour: '2-digit', minute: '2-digit' })})
@@ -426,7 +426,7 @@ export function DriverApp() {
             )}
 
             {/* Calendar Main Grid Container */}
-            <div className="h-[calc(100vh-14rem)] min-h-[500px] rounded-3xl bg-surface overflow-hidden shadow-card">
+            <div className="h-[calc(100vh-14rem)] min-h-[500px] rounded-2xl border border-border bg-surface overflow-hidden shadow-card">
               {calView === 'month' ? (
                 <MonthView
                   month={calAnchor}
@@ -465,7 +465,7 @@ export function DriverApp() {
 
         {/* ══════════════════ 2. GOOGLE MAPS NAVIGATION (MOBILE-OPTIMIZED) ══════════════════ */}
         {activeTab === 'navigation' && (
-          <div style={{ height: `calc(100dvh - ${chrome}px)`, ['--map-controls-bottom' as string]: '7.5rem' }} data-testid="driver-map-area">
+          <div style={{ height: `calc(100dvh - ${chrome}px)`, ['--map-controls-bottom' as string]: '5.25rem' }} data-testid="driver-map-area">
             {/* The same map screen as the admin's, filling the screen. It follows the selected trip:
                 start = my real position, target = the patient, then the destination. */}
             <MapScreen
@@ -487,7 +487,7 @@ export function DriverApp() {
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-xs text-muted">السيارة المسندة إليك:</span>
-                  <h3 className="text-base font-black text-fg">
+                  <h3 className="text-base font-semibold text-fg">
                     {driver?.vehicle ? `${driver.vehicle.make} ${driver.vehicle.model}` : 'لا توجد سيارة مسندة'}
                   </h3>
                 </div>
@@ -500,7 +500,7 @@ export function DriverApp() {
 
               <div className="flex items-center justify-between pt-2 border-t border-border/60">
                 <span className="text-xs text-muted">حالة السيارة الحالية:</span>
-                <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-600">
+                <span className="rounded-full bg-[var(--tint-sage)] px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
                   {driver?.vehicle?.status === 'MAINTENANCE' ? 'قيد الصيانة' : 'نشطة وجاهزة للخدمة'}
                 </span>
               </div>
@@ -539,10 +539,10 @@ export function DriverApp() {
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           m.status === 'DONE'
-                            ? 'bg-emerald-500/10 text-emerald-600'
+                            ? 'bg-[var(--tint-sage)] text-emerald-800 dark:text-emerald-300'
                             : m.status === 'IN_PROGRESS'
-                            ? 'bg-blue-500/10 text-blue-600'
-                            : 'bg-amber-500/10 text-amber-600'
+                            ? 'bg-[var(--tint-sky)] text-sky-800 dark:text-sky-300'
+                            : 'bg-[var(--tint-butter)] text-amber-800 dark:text-amber-300'
                         }`}
                       >
                         {m.status === 'DONE' ? 'مكتملة' : m.status === 'IN_PROGRESS' ? 'قيد الصيانة' : 'مجدولة'}
@@ -566,7 +566,7 @@ export function DriverApp() {
 
       {/* ─── Bottom Navigation Bar (Mobile Friendly) ─── */}
       <nav
-        className="shadow-float fixed inset-x-4 bottom-4 z-40 flex items-center justify-between rounded-[30px] bg-[var(--dock-bg)] p-1.5 backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
         data-testid="driver-dock"
       >
         {[
@@ -577,11 +577,12 @@ export function DriverApp() {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id as DriverTab)}
-            className={`flex flex-1 flex-col items-center gap-0.5 rounded-[24px] px-2 py-2 text-[11px] font-medium transition ${
-              activeTab === tab.id ? 'bg-[var(--dock-active-bg)] text-[var(--dock-active-fg)] shadow-md' : 'text-[var(--dock-fg)]'
+            aria-current={activeTab === tab.id ? 'page' : undefined}
+            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition ${
+              activeTab === tab.id ? 'text-brand-600 dark:text-brand-300' : 'text-muted'
             }`}
           >
-            <Icon name={tab.icon} className="h-[21px] w-[21px]" />
+            <Icon name={tab.icon} className="h-[22px] w-[22px]" />
             <span>{tab.label}</span>
           </button>
         ))}

@@ -39,7 +39,7 @@ export function MiniMonth({ month, selected, onSelect, onChangeMonth }: MiniMont
       </div>
       <div className="grid grid-cols-7 gap-0.5 text-center">
         {weekdayShortKeys.map((key) => (
-          <div key={key} className="py-1 text-[10px] font-medium text-muted">
+          <div key={key} className="py-1 text-[11px] font-medium text-muted">
             {t(key)}
           </div>
         ))}
@@ -58,7 +58,7 @@ export function MiniMonth({ month, selected, onSelect, onChangeMonth }: MiniMont
                     ? 'bg-brand-100 font-bold text-brand-700 dark:bg-brand-500/25 dark:text-brand-200'
                     : inMonth
                       ? 'text-fg hover:bg-surface2'
-                      : 'text-muted/60 hover:bg-surface2'
+                      : 'text-muted hover:bg-surface2'
               }`}
             >
               {d.getDate()}

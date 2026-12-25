@@ -186,7 +186,7 @@ export function TimeGridView({
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-surface shadow-card">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
       <div className="flex shrink-0 border-b border-border">
         <div className="w-14 shrink-0" />
         {days.map((day) => {
@@ -210,13 +210,13 @@ export function TimeGridView({
         })}
       </div>
 
-      <div ref={scrollRef} className="relative flex-1 overflow-y-auto">
+      <div ref={scrollRef} className="relative flex-1 overflow-y-auto" tabIndex={0}>
         <div className="flex" style={{ height: bodyHeight }}>
           <div className="relative w-14 shrink-0">
             {Array.from({ length: HOURS }, (_, h) => (
               <div
                 key={h}
-                className="absolute inset-x-0 pe-1 -translate-y-1/2 text-end text-[10px] text-muted"
+                className="absolute inset-x-0 pe-1 -translate-y-1/2 text-end text-[11px] text-muted"
                 style={{ top: h * hourHeight }}
               >
                 {String(h).padStart(2, '0')}:00
@@ -251,7 +251,7 @@ export function TimeGridView({
                     >
                       <div className="relative border-t-[1.5px] border-red-500/80">
                         <span className="absolute -end-1 -top-[5px] h-2 w-2 rounded-full bg-red-500" />
-                        <span className="absolute -top-2.5 start-1 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-medium leading-none text-white shadow-md" dir="ltr">
+                        <span className="absolute -top-2.5 start-1 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-medium leading-none text-white shadow-md" dir="ltr">
                           {String(now.getHours()).padStart(2, '0')}:{String(now.getMinutes()).padStart(2, '0')}
                         </span>
                       </div>
@@ -274,7 +274,7 @@ export function TimeGridView({
                       <div
                         key={trip.id}
                         onPointerDown={(e) => startDrag(e, trip)}
-                        className={`absolute cursor-pointer overflow-hidden rounded-2xl border-s-[4px] px-3 py-1.5 text-xs leading-tight text-fg transition-shadow hover:shadow-md ${isDragging ? 'z-30 opacity-90 shadow-lg' : 'z-10'}`}
+                        className={`absolute cursor-pointer overflow-hidden rounded-lg border-s-[3px] px-2.5 py-1 text-xs leading-tight text-fg transition-shadow hover:shadow-md ${isDragging ? 'z-30 opacity-90 shadow-lg' : 'z-10'}`}
                         style={{
                           top,
                           height,
@@ -287,7 +287,7 @@ export function TimeGridView({
                         title={`${trip.patientName} - ${formatTime(new Date(trip.scheduledAt), intl)}`}
                       >
                         <div className="truncate font-medium">{trip.patientName}</div>
-                        <div className="truncate text-[10px] text-muted">
+                        <div className="truncate text-[11px] text-muted">
                           {formatTime(new Date(trip.scheduledAt), intl)}
                         </div>
                       </div>

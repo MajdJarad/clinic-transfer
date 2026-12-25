@@ -133,7 +133,7 @@ export function Trips() {
           <EmptyState text={t('trips.empty')} />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-start text-sm">
+            <table className="table-cards w-full text-start text-sm">
               <thead className="text-xs text-muted">
                 <tr className="border-b border-border">
                   <th className="py-2 text-start font-medium">{t('trips.time')}</th>

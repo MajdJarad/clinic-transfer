@@ -6,22 +6,16 @@ import { MapView, type MapPoint } from '../features/map/MapView';
 import { Button, Card, EmptyState, PageHeader, SectionTitle, StatusPill } from '../components/ui';
 import { tripStatusKeys, tripTypeKeys } from '../labels';
 import type { DashboardSummary, TrackingDriver, Trip } from '../types';
-import { Icon } from '../components/Icon';
 import { WhatsAppModal } from '../components/WhatsAppModal';
 
-function StatCard({ label, value, sub, icon, tint }: { label: string; value: number; sub: string; icon: string; tint: string }) {
-  // A soft pastel tile carries the figure's colour; the number itself stays neutral.
+/** One figure of the strip: a quiet label, the number (tabular, so they line up), a one-line note. */
+function Stat({ label, value, sub }: { label: string; value: number; sub: string }) {
   return (
-    <Card className="p-5">
-      <div className="flex items-start justify-between gap-3">
-        <p className="pt-1 text-sm text-muted">{label}</p>
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-fg/80" style={{ background: `var(--tint-${tint})` }}>
-          <Icon name={icon} className="h-5 w-5" />
-        </span>
-      </div>
-      <p className="mt-2 text-4xl font-semibold tracking-tight text-fg">{value}</p>
-      <p className="mt-1 text-xs text-muted">{sub}</p>
-    </Card>
+    <div className="bg-surface p-4 md:p-5">
+      <p className="text-[13px] text-muted">{label}</p>
+      <p className="tnum mt-1.5 text-[28px] font-semibold leading-9 tracking-tight text-fg">{value}</p>
+      <p className="mt-0.5 text-xs text-muted">{sub}</p>
+    </div>
   );
 }
 
@@ -64,30 +58,26 @@ export function Dashboard() {
     <div className="space-y-6">
       <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-card lg:grid-cols-4" data-testid="stats">
+        <Stat
           label={t('dashboard.availableDrivers')}
           value={summary?.drivers.available ?? 0}
           sub={t('dashboard.ofTotal', { total: summary?.drivers.total ?? 0 })}
-          icon="user" tint="sage"
         />
-        <StatCard
+        <Stat
           label={t('dashboard.todayTrips')}
           value={summary?.trips.today ?? 0}
           sub={t('dashboard.activeTrips', { count: summary?.trips.active ?? 0 })}
-          icon="calendar" tint="lilac"
         />
-        <StatCard
+        <Stat
           label={t('dashboard.vehiclesInService')}
           value={(summary?.vehicles.total ?? 0) - (summary?.vehicles.inMaintenance ?? 0)}
           sub={t('dashboard.inMaintenance', { count: summary?.vehicles.inMaintenance ?? 0 })}
-          icon="car" tint="sky"
         />
-        <StatCard
+        <Stat
           label={t('dashboard.openMaintenance')}
           value={summary?.maintenance.open ?? 0}
           sub={t('dashboard.scheduledInProgress')}
-          icon="wrench" tint="butter"
         />
       </div>
 
@@ -110,7 +100,7 @@ export function Dashboard() {
           <EmptyState text={t('dashboard.noTripsToday')} />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-start text-sm">
+            <table className="table-cards w-full text-start text-sm">
               <thead className="text-xs text-muted">
                 <tr className="border-b border-border">
                   <th className="py-2 text-start font-medium">{t('dashboard.time')}</th>

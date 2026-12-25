@@ -36,7 +36,7 @@ export function Alerts() {
             <Card key={a.id} className="p-4" data-testid={`alert-row-${a.id}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-black text-fg">
+                  <p className="text-sm font-semibold text-fg">
                     <Icon name={alertTypeIcon(a.type)} inline /> {alertTypeLabel(a.type)} — {a.driver.name}
                     {a.driver.vehicle ? ` • ${a.driver.vehicle.plate}` : ''}
                   </p>
@@ -58,12 +58,12 @@ export function Alerts() {
                     <Icon name="pin" inline /> الخريطة
                   </Link>
                   {a.driver.phone && (
-                    <a href={`tel:${a.driver.phone}`} className="rounded-lg border border-border bg-surface2 px-3 py-1.5 text-xs font-bold text-fg">
+                    <a href={`tel:${a.driver.phone}`} aria-label={`اتصال ${a.driver.name}`} className="grid h-8 w-9 place-items-center rounded-lg border border-border bg-surface text-fg transition hover:bg-surface2 max-md:h-10">
                       <Icon name="phone" />
                     </a>
                   )}
                   {a.status === 'OPEN' && (
-                    <button onClick={() => void ack(a.id)} className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-black text-white">
+                    <button onClick={() => void ack(a.id)} className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white">
                       استلمت
                     </button>
                   )}

@@ -133,7 +133,8 @@ export function TripDetailModal({ trip, onClose, onEdit, onAssign, onWhatsApp, o
             )}
             {onStatus && (
               <Select
-                className="w-40 !py-1.5 text-sm"
+                className="w-40 !h-8 text-[13px] max-md:!h-10"
+                aria-label={t('dashboard.status')}
                 value={trip.status}
                 onChange={(e) => onStatus(trip, e.target.value as TripStatus)}
               >

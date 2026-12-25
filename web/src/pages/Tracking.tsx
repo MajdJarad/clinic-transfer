@@ -14,6 +14,13 @@ import type { TrackingDriver } from '../types';
 const POLL_MS = 3000; // phones report every few seconds; the screen asks as often
 
 const RANK: Record<Freshness, number> = { live: 0, recent: 1, stale: 2, none: 3 };
+/** Text colours that stay readable (>= 4.5:1) on both themes; the dots keep the map's colours. */
+const FRESHNESS_TEXT: Record<Freshness, string> = {
+  live: 'text-emerald-700 dark:text-emerald-400',
+  recent: 'text-amber-800 dark:text-amber-400',
+  stale: 'text-muted',
+  none: 'text-muted',
+};
 const LEVEL_TEXT: Record<Freshness, string> = { live: 'مباشر', recent: 'حديث', stale: 'غير متصل', none: 'بلا موقع' };
 
 /** Live tracking: a full-screen map with every driver's car, and a panel with the details. */
@@ -112,7 +119,7 @@ export function Tracking() {
   return (
     <div
       className={`w-full overflow-hidden bg-slate-900 ${
-        isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen' : 'relative h-[calc(100dvh-var(--nav-h)-var(--page-pad)-var(--chrome-extra,0px))] rounded-3xl'
+        isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen' : 'relative h-[calc(100dvh-var(--nav-h)-var(--page-pad)-var(--chrome-extra,0px))] rounded-2xl border border-border'
       }`}
       data-testid="tracking-screen"
     >
@@ -204,7 +211,7 @@ export function Tracking() {
                         <StatusPill status={d.status} label={t(driverStatusKeys[d.status])} />
                       </div>
                       <p className="mt-2 truncate text-xs text-muted">{d.vehicle ? `${d.vehicle.make} ${d.vehicle.model} • ${d.vehicle.plate}` : t('tracking.noVehicle')}</p>
-                      <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium" style={{ color: FRESHNESS_COLOR[level] }} data-testid={`driver-age-${d.id}`}>
+                      <p className={`mt-1.5 flex items-center gap-1.5 text-xs font-medium ${FRESHNESS_TEXT[level]}`} data-testid={`driver-age-${d.id}`}>
                         <span className="h-2 w-2 rounded-full" style={{ background: FRESHNESS_COLOR[level] }} />
                         {LEVEL_TEXT[level]} • {ageLabel(d.ageSeconds)}
                         {level === 'live' && d.speedKmh != null && d.speedKmh >= 1 ? ` • ${Math.round(d.speedKmh)} كم/س` : ''}
@@ -286,7 +293,7 @@ export function Tracking() {
           aria-label={`السائقون (${view.length})`}
         >
           <Icon name="users" className="h-5 w-5" />
-          <span className="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold text-white ring-2 ring-surface">{view.length}</span>
+          <span className="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand-600 px-1 text-[11px] font-semibold text-white ring-2 ring-surface">{view.length}</span>
         </button>
         <button
           type="button"
@@ -319,7 +326,7 @@ export function Tracking() {
             aria-pressed={hideQuiet}
           >
             <Icon name="clock" className="h-5 w-5" />
-            <span className="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-slate-500 px-1 text-[10px] font-semibold text-white ring-2 ring-surface">{staleCount}</span>
+            <span className="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-slate-500 px-1 text-[11px] font-semibold text-white ring-2 ring-surface">{staleCount}</span>
           </button>
         )}
         <button

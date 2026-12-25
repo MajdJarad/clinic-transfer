@@ -85,7 +85,7 @@ export function Patients() {
           <EmptyState text="لا يوجد مرضى" />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-sm">
+            <table className="table-cards w-full text-right text-sm">
               <thead className="text-xs text-slate-400">
                 <tr className="border-b border-slate-100">
                   <th className="py-2 font-medium">الاسم</th>
